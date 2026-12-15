@@ -1,129 +1,150 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>阶段 5 · 工程化 — Go 从零学习</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>阶段 5 · 工程化 — Go 从零学习</title>
+  <link rel="stylesheet" href="assets/style.css">
 </head>
+
 <body>
-<nav class="sidebar">
-  <a class="brand" href="index.html">Go 从零学习<span>JS 背景 → 满足后台开发要求</span></a>
-  <ol class="nav">
-    <li><a href="index.html">总览 · 学习计划</a></li>
-    <li><details>
-      <summary><a href="stage-0.html">阶段 0 · 环境搭建</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-0.html#checklist">章节清单</a></li>
-        <li><a href="stage-0.html#trouble">排障实录</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-1.html#checklist">章节清单</a></li>
-        <li><a href="stage-1.html#l1">第一课 · 变量与类型</a></li>
-        <li><a href="stage-1.html#l2">第二课 · 常量与运算符</a></li>
-        <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-2.html#checklist">章节清单</a></li>
-        <li><a href="stage-2.html#l1">第一课 · 数组与切片</a></li>
-        <li><a href="stage-2.html#l2">第二课 · map 与 range</a></li>
-        <li><a href="stage-2.html#l3">第三课 · 结构体</a></li>
-        <li><a href="stage-2.html#l4">第四课 · 指针与转换</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st doing">进行中</em></summary>
-      <ul class="sub">
-        <li><a href="stage-3.html#checklist">章节清单</a></li>
-        <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
-        <li><a href="stage-3.html#l2">第二课 · 接口与断言</a></li>
-        <li><a href="stage-3.html#l3">第三课 · 错误处理</a></li>
-        <li><a href="stage-3.html#l4">第四课 · 泛型·递归·正则</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-4.html">阶段 4 · 并发</a></summary>
-      <ul class="sub">
-        <li><a href="stage-4.html#checklist">章节清单</a></li>
-        <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
-        <li><a href="stage-4.html#l2">第二课 · sync 与 select</a></li>
-      </ul>
-    </details></li>
-    <li><details open>
-      <summary><a class="active" href="stage-5.html">阶段 5 · 工程化</a></summary>
-      <ul class="sub">
-        <li><a href="stage-5.html#checklist">章节清单</a></li>
-        <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
-        <li><a href="stage-5.html#l2">第二课 · 单元测试</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a></summary>
-      <ul class="sub">
-        <li><a href="stage-6.html#checklist">章节清单</a></li>
-        <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
-        <li><a href="stage-6.html#l2">第二课 · gin 框架</a></li>
-        <li><a href="stage-6.html#l3">第三课 · gorm ORM</a></li>
-        <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-7.html">阶段 7 · 精读 smb</a></summary>
-      <ul class="sub">
-        <li><a href="stage-7.html#checklist">章节清单</a></li>
-        <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
-        <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
-        <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
-        <li><a href="stage-7.html#l4">第四课 · 毕业精读</a></li>
-      </ul>
-    </details></li>
-  </ol>
-</nav>
-<main>
-  <h1>阶段 5 · 工程化</h1>
-  <p class="sub">目标：会管依赖、会写测试、看得懂 back 的工程组织。<span class="chip todo">未开始</span></p>
+  <nav class="sidebar">
+    <a class="brand" href="index.html">Go 从零学习<span>JS 背景 → 满足后台开发要求</span></a>
+    <ol class="nav">
+      <li><a href="index.html">总览 · 学习计划</a></li>
+      <li>
+        <details>
+          <summary><a href="stage-0.html">阶段 0 · 环境搭建</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-0.html#checklist">章节清单</a></li>
+            <li><a href="stage-0.html#trouble">排障实录</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-1.html#checklist">章节清单</a></li>
+            <li><a href="stage-1.html#l1">第一课 · 变量与类型</a></li>
+            <li><a href="stage-1.html#l2">第二课 · 常量与运算符</a></li>
+            <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-2.html#checklist">章节清单</a></li>
+            <li><a href="stage-2.html#l1">第一课 · 数组与切片</a></li>
+            <li><a href="stage-2.html#l2">第二课 · map 与 range</a></li>
+            <li><a href="stage-2.html#l3">第三课 · 结构体</a></li>
+            <li><a href="stage-2.html#l4">第四课 · 指针与转换</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-3.html#checklist">章节清单</a></li>
+            <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
+            <li><a href="stage-3.html#l2">第二课 · 接口与断言</a></li>
+            <li><a href="stage-3.html#l3">第三课 · 错误处理</a></li>
+            <li><a href="stage-3.html#l4">第四课 · 泛型·递归·正则</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-4.html">阶段 4 · 并发</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-4.html#checklist">章节清单</a></li>
+            <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
+            <li><a href="stage-4.html#l2">第二课 · sync 与 select</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-5.html">阶段 5 · 工程化</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-5.html#checklist">章节清单</a></li>
+            <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
+            <li><a href="stage-5.html#l2">第二课 · 单元测试</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-6.html#checklist">章节清单</a></li>
+            <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
+            <li><a href="stage-6.html#l2">第二课 · gin 框架</a></li>
+            <li><a href="stage-6.html#l3">第三课 · gorm ORM</a></li>
+            <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
+          <ul class="sub">
+            <li><a href="stage-7.html#checklist">章节清单</a></li>
+            <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
+            <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
+            <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
+            <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
+            <li><a href="stage-7.html#l4">第四课 · 毕业精读</a></li>
+          </ul>
+        </details>
+      </li>
+    </ol>
+  </nav>
+  <main>
+    <h1>阶段 5 · 工程化</h1>
+    <p class="sub">目标：会管依赖、会写测试、看得懂 back 的工程组织。<span class="chip done">已完成</span></p>
 
-  <h2 id="checklist">章节 checklist</h2>
-  <ul class="tasks">
-    <li class="todo">文件处理（ch27）：读写文件、os/ioutil</li>
-    <li class="todo">Go Modules 深入（ch33）：加依赖 <code>go get</code>、版本、go.sum</li>
-    <li class="todo">包与可见性（补充）：大写导出小写私有、包组织</li>
-    <li class="todo">单元测试（补充）：testing 包、表驱动测试、<code>go test</code></li>
-    <li class="todo">runoob 测验（ch32）：自测查漏</li>
-  </ul>
+    <h2 id="checklist">章节 checklist</h2>
+    <ul class="tasks">
+      <li class="done">文件处理（ch27）：读写文件、os/ioutil</li>
+      <li class="done">Go Modules 深入（ch33）：加依赖 <code>go get</code>、版本、go.sum</li>
+      <li class="done">包与可见性（补充）：大写导出小写私有、包组织</li>
+      <li class="done">单元测试（补充）：testing 包、表驱动测试、<code>go test</code></li>
+      <li class="done">runoob 测验（ch32）：自测查漏</li>
+    </ul>
 
-  <h2>JS 对照重点</h2>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>ES modules vs Go packages：import 路径 = 仓库路径；<b>大写开头 = export</b>（≈ JS 的 export 关键字被命名规范取代）。</p>
-    <p><code>go get</code> ≈ <code>npm install</code>；<code>go.mod</code>+<code>go.sum</code> ≈ <code>package.json</code>+lock。</p>
-    <p><code>go test</code> vs vitest/jest：无断言库依赖（<code>if got != want { t.Errorf(...) }</code>）、表驱动测试是官方推荐范式。</p>
-    <p>gofmt/go vet ≈ prettier/eslint，但内置零配置。</p>
-  </div>
+    <h2>JS 对照重点</h2>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>ES modules vs Go packages：import 路径 = 仓库路径；<b>大写开头 = export</b>（≈ JS 的 export 关键字被命名规范取代）。</p>
+      <p><code>go get</code> ≈ <code>npm install</code>；<code>go.mod</code>+<code>go.sum</code> ≈
+        <code>package.json</code>+lock。</p>
+      <p><code>go test</code> vs vitest/jest：无断言库依赖（<code>if got != want { t.Errorf(...) }</code>）、表驱动测试是官方推荐范式。</p>
+      <p>gofmt/go vet ≈ prettier/eslint，但内置零配置。</p>
+    </div>
 
-  <h2>back 对照</h2>
-  <div class="callout back">
-    <b>back 真实代码</b>
-    <p><code>D:\project\back\net_scan\backend\internal\api\</code> 下的 <code>*_test.go</code>：back 里测试密度最高的项目，直接照抄范式。</p>
-  </div>
+    <h2>back 对照</h2>
+    <div class="callout back">
+      <b>back 真实代码</b>
+      <p><code>D:\project\back\net_scan\backend\internal\api\</code> 下的 <code>*_test.go</code>：back 里测试密度最高的项目，直接照抄范式。
+      </p>
+    </div>
 
-  <h2>练习规划</h2>
-  <div class="callout ex">
-    <b>练习</b>
-    <p><code>code/11-packages/</code>（多包组织、导出实验、go get、文件读写）· <code>code/12-testing/</code>（表驱动测试、覆盖率）</p>
-  </div>
+    <h2>练习规划</h2>
+    <div class="callout ex">
+      <b>练习</b>
+      <p><code>code/11-packages/</code>（多包组织、导出实验、go get、文件读写）· <code>code/12-testing/</code>（表驱动测试、覆盖率）</p>
+    </div>
 
-  <h2 id="l1">第一课 · 包、模块与文件 <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">覆盖 ch31/33（包/Modules）+ ch27（文件处理）。练习落在 code/11-packages/。</p>
+    <h2 id="l1">第一课 · 包、模块与文件 <span class="chip done">已验收</span></h2>
+    <p class="sub">覆盖 ch31/33（包/Modules）+ ch27（文件处理）。练习落在 code/11-packages/。</p>
 
-  <h3>1. 大写导出，小写私有</h3>
-  <pre><code>// pkg/mathx/mathx.go —— 注意：包名 = 目录名 = 小写（Go 包名永远小写）
+    <h3>1. 大写导出，小写私有</h3>
+    <pre><code>// pkg/mathx/mathx.go —— 注意：包名 = 目录名 = 小写（Go 包名永远小写）
 package mathx
 
 var factor = 2          // 小写：仅本包可见（包括下面的内部函数）
@@ -136,7 +157,7 @@ func doubleTwice(n int) int {   // 小写开头 → 仅本包可见
     return double(double(n))
 }
 func double(n int) int { return n * factor }</code></pre>
-  <pre><code>// main.go —— 另一个包（package main）
+    <pre><code>// main.go —— 另一个包（package main）
 package main
 
 import (
@@ -149,65 +170,149 @@ func main() {
     // fmt.Println(mathx.double(21))  // ❌ undefined: mathx.double（小写不可见）
     // fmt.Println(mathx.factor)      // ❌ undefined: mathx.factor
 }</code></pre>
-  <p>常量、类型、结构体字段、方法全部同规则（阶段 2 讲过的 json.Marshal 只认大写字段就是同一条规则）。没有 export 关键字——<b>命名即可见性</b>。调用侧永远带包名前缀 <code>mathx.Double</code>（不能省，Go 没有 JS 那种解构 import）。</p>
+    <p>常量、类型、结构体字段、方法全部同规则（阶段 2 讲过的 json.Marshal 只认大写字段就是同一条规则）。没有 export 关键字——<b>命名即可见性</b>。调用侧永远带包名前缀
+      <code>mathx.Double</code>（不能省，Go 没有 JS 那种解构 import）。</p>
 
-  <h3>2. import 路径与 go mod</h3>
-  <pre><code>import (
+    <h3>2. import 路径与 go mod</h3>
+    <pre><code>import (
     "fmt"                       // 标准库
     "gostudy/pkg/mathx"         // 本模块内：模块名 + 相对路径
     "github.com/gin-gonic/gin"  // 第三方：仓库路径（gin 作为包名使用）
 )</code></pre>
-  <pre><code>go get github.com/x/y@v1.2.3   // 加依赖 ≈ npm install pkg@版本
+    <pre><code>go get github.com/x/y@v1.2.3   // 加依赖 ≈ npm install pkg@版本
 go mod tidy                    // 按实际 import 清理/补齐依赖表（≈ npm install 的自动版）</code></pre>
-  <p><b>internal/ 魔法目录</b>：路径里带 internal 的包只有其父目录树内能 import，外部强行 import 直接编译报错——编译器强制的私有边界。back 的 smb_server/internal 就靠它锁住 controller/service 不被外部引用。</p>
-  <p><b>包 = 目录，不是文件</b>（阶段 2 踩过的坑的正式表述）：同目录所有文件的 package 声明必须一致，包内函数互相调用不需要 import——net_scan 的 internal/api 目录 24 个 .go 文件全是 package api，handlers.go 直接调 operation_audit.go 里的函数。</p>
+    <p><b>internal/ 魔法目录</b>：路径里带 internal 的包只有其父目录树内能 import，外部强行 import 直接编译报错——编译器强制的私有边界。back 的 smb_server/internal
+      就靠它锁住 controller/service 不被外部引用。</p>
+    <p><b>包 = 目录，不是文件</b>（阶段 2 踩过的坑的正式表述）：同目录所有文件的 package 声明必须一致，包内函数互相调用不需要 import——net_scan 的 internal/api 目录 24 个
+      .go 文件全是 package api，handlers.go 直接调 operation_audit.go 里的函数。</p>
 
-  <h3>3. 文件读写三件套</h3>
-  <pre><code>data, err := os.ReadFile("config.json")      // 一口读
-if err != nil {                              // 文件不存在/没权限——阶段 3 错误处理实战
-    log.Fatal(err)
-}
-err = os.WriteFile("out.txt", data, 0644)    // 一口写
+    <h3>3. 文件读写三件套</h3>
+    <p>三件套 = <code>os.Getwd</code>（定位）/ <code>os.ReadFile + os.WriteFile</code>（小文件一口读写）/ <code>os.Open + bufio.Scanner</code>（大文件逐行）。先把最常见的坑钉死：</p>
 
-f, err := os.Open("big.log")                 // 大文件：逐行（不整载内存）
-if err != nil { log.Fatal(err) }
-defer f.Close()                              // 惯例：打开就 defer 关
-scanner := bufio.NewScanner(f)
-for scanner.Scan() {
-    line := scanner.Text()
+    <h4>3a. 第一坑：相对路径的基准是「进程运行目录」，不是源码目录</h4>
+    <pre><code>os.ReadFile("device.json")   // 找的是：&lt;进程启动时所在目录&gt;/device.json
+                              // 不是 main.go 所在的目录！</code></pre>
+    <table>
+      <tr><th>运行方式</th><th>运行时工作目录</th><th>实际找的路径</th><th>结果</th></tr>
+      <tr><td>终端 cd 到 11-packages 后 <code>go run .</code></td><td>...\go\code\11-packages</td><td>...\11-packages\device.json</td><td>✅ 找到</td></tr>
+      <tr><td>IDE 点运行按钮</td><td>工作区根 f:\MY\study</td><td>f:\MY\study\device.json</td><td>❌ 找不到</td></tr>
+    </table>
+    <p>验证方法（一行钉死）：<code>wd, _ := os.Getwd(); fmt.Println(wd)</code>——分别用终端和 IDE 跑，对比打印值。结论：<b>带文件 IO 的程序永远在终端里、cd 到模块目录后跑</b>。</p>
+
+    <h4>3b. ReadFile：小文件一口读</h4>
+    <pre><code>data, err := os.ReadFile("config.json")
+// 签名：func ReadFile(name string) ([]byte, error)
+// 返回：文件全部内容（[]byte 字节切片）+ 错误
+// 适合：配置文件、小 json——整个载入内存
+if err != nil {
+    log.Fatalf("读文件失败: %v", err)   // 文件不存在/没权限都走这里
 }</code></pre>
+    <p><b>err 是两种失败共用一个出口</b>：文件不存在、没权限——想区分用 <code>errors.Is(err, fs.ErrNotExist)</code>（阶段 3 错误链知识的实战）。</p>
 
-  <h3>4. JS 对照</h3>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>大写导出 vs export 关键字；go get ≈ npm install；go.mod+go.sum ≈ package.json+lock（go.sum 是哈希校验防篡改）；internal ≈ 约定式私有目录——但 Go 是<b>编译器强制</b>。文件 IO 与 node:fs 的 readFile/writeFile 几乎一一对应，区别是错误走返回值不是异常。</p>
-  </div>
+    <h4>3c. WriteFile：一口写（覆盖写）</h4>
+    <pre><code>err = os.WriteFile("devices.json", data, 0644)
+// 签名：func WriteFile(name string, data []byte, perm fs.FileMode) error
+// 注意：文件已存在则【整体覆盖】——没有"追加"模式
+if err != nil {
+    log.Fatalf("写文件失败: %v", err)   // 每个错误当场检查，不能赋值完就跑
+}</code></pre>
+    <p><b>0644 是什么</b>：八进制文件权限（Linux 传统）。6=属主可读写，4=同组可读，4=其他人可读。Windows 下基本被忽略但必须传——写 0 也行，惯例 0644。</p>
 
-  <h3>5. back 真实代码</h3>
-  <div class="callout back">
-    <b>back 真实代码 ×2</b>
-    <p>依赖管理实战：smb/go.mod 的 require 列表就是「用 Go 写网管后台」的标准答案（gin/gorm/casbin/fx/redis/jwt/viper/cron，阶段 0 读过的那份）——每个依赖的定位阶段 6~7 都会逐个见到。</p>
-    <p>代码生成器（Go 工程的另一面）：smb 的测试 mock 不是手写的，是 <code>go generate</code> 生成的（service/mocks/generate.go）：</p>
-    <pre><code>//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -typed -destination=versionrepo_mock.go -package=mocks smb/smb_server/internal/service VersionRepo</code></pre>
-    <p>这行注释是命令：跑 mockgen 工具自动生成 VersionRepo 接口的测试替身文件（≈ vitest 的 vi.fn()，但产物是完整 .go 文件、版本钉死、团队生成结果一致）。「编辑器智能靠 gopls、重复代码靠生成器」——Go 工具链分工。</p>
-  </div>
+    <h4>3d. 大文件：Open + bufio.Scanner 逐行</h4>
+    <pre><code>f, err := os.Open("big.log")      // 只拿"文件句柄"，不读内容
+if err != nil { log.Fatal(err) }
+defer f.Close()                   // 惯例：打开立刻 defer 关（阶段 4 defer 知识）
+scanner := bufio.NewScanner(f)    // 带缓冲逐行扫
+for scanner.Scan() {              // 每次循环推进一行，读完返回 false
+    line := scanner.Text()        // 当前行的文本（string）
+}</code></pre>
+    <p><b>什么时候用哪个</b>：几 MB 内的配置/json 用 ReadFile 一口读完；GB 级日志/流式数据用 Scanner 逐行——区别就是<b>整载内存 vs 流式</b>，和 node:fs 的 readFile vs createReadStream 分工一样。</p>
 
-  <h3>6. 练习</h3>
-  <div class="callout ex">
-    <b>练习 · code/11-packages/</b>
-    <ol>
-      <li>建子目录 pkg/mathx/（package mathx），导出 Add/Double（大写）与内部 helper（小写），main import 调用，试调小写函数看编译报错</li>
-      <li>go get 一个真实第三方包跑一下，看 go.mod 变化；再 go mod tidy 看清理</li>
-      <li>写 devices.json（[]Device），ReadFile + json.Unmarshal 解析打印（文件不存在时错误处理）</li>
-      <li>选做：mkdir internal/secret 放一个包，从 gostudy 根外（另起 module）import 它，看编译器怎么拒绝</li>
-    </ol>
-  </div>
+    <h4>3e. JSON 读写四步（文件 IO 的高频实战场景）</h4>
+    <pre><code>type Device struct {
+    ID   int    `json:"id"`     // tag：控制 json 里的键名（小写驼峰惯例）
+    Name string `json:"name"`
+}
 
-  <h2 id="l2">第二课 · 单元测试 <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">教程外补充（对照 back）。练习落在 code/12-testing/。</p>
+// ① 内存数据 → json 字节
+devices := []Device{{ID: 1, Name: "路由器"}}
+data, err := json.Marshal(devices)          // 缩进版用 MarshalIndent(data, "", "    ")
 
-  <h3>1. 测试文件与函数</h3>
-  <pre><code>// device_test.go —— 与被测文件同目录同包，_test.go 后缀（go run 自动忽略它，只有 go test 编译）
+// ② 写文件
+err = os.WriteFile("devices.json", data, 0644)
+
+// ③ 读回来
+raw, err := os.ReadFile("devices.json")
+
+// ④ json 字节 → 内存数据
+var got []Device
+err = json.Unmarshal(raw, &amp;got)   // ★必须传指针 &got：Unmarshal 要把结果写进变量，
+                                  //  传值=传副本（阶段 2 值拷贝），改不到原变量</code></pre>
+    <p><b>Unmarshal 两个易踩坑</b>：① 结构体字段必须<b>大写开头</b>（导出规则，本课刚学）——小写字段 json 包看不到，解析出来是零值；② json 里的键名靠 tag 对齐——json 写 <code>"id"</code>，struct 字段是 <code>ID</code>，没有 tag 就对不上。</p>
+
+    <h4>3f. 错误处理验证清单（练习闭环用）</h4>
+    <table>
+      <tr><th>验证场景</th><th>操作</th><th>预期输出</th></tr>
+      <tr><td>正常读写</td><td>go run .</td><td>目录生成 devices.json + 终端打印解析出的切片</td></tr>
+      <tr><td>文件不存在</td><td>删掉 json 后只跑读的部分</td><td>读文件失败: open devices.json: no such file...</td></tr>
+      <tr><td>json 格式坏</td><td>手动删掉文件里的一个 }</td><td>解析失败: invalid character...</td></tr>
+    </table>
+
+    <h3>4. JS 对照</h3>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>大写导出 vs export 关键字；go get ≈ npm install；go.mod+go.sum ≈ package.json+lock（go.sum 是哈希校验防篡改）；internal ≈
+        约定式私有目录——但 Go 是<b>编译器强制</b>。</p>
+      <p>文件 IO 与 node:fs 几乎一一对应，区别是错误走返回值不是异常：</p>
+      <table>
+        <tr><th>Go</th><th>JS (node:fs / JSON)</th><th>差异点</th></tr>
+        <tr><td>os.Getwd()</td><td>process.cwd()</td><td>同一个坑：相对路径都基于这里</td></tr>
+        <tr><td>os.ReadFile</td><td>fs.readFile (await)</td><td>Go 返回 []byte+err；JS 返回 Buffer，失败抛异常</td></tr>
+        <tr><td>os.WriteFile</td><td>fs.writeFile</td><td>Go 多一个权限参数 0644；都是覆盖写</td></tr>
+        <tr><td>os.Open + bufio.Scanner</td><td>fs.createReadStream + readline</td><td>流式逐行，不整载内存</td></tr>
+        <tr><td>json.Marshal / Unmarshal</td><td>JSON.stringify / parse</td><td>Go 走结构体+tag，类型不匹配返回 err；JS 动态类型无校验</td></tr>
+        <tr><td>Unmarshal 要传 &amp;got</td><td>parse 直接返回新对象</td><td>Go 靠指针往你的变量里写；JS 返回值天然是新对象</td></tr>
+      </table>
+    </div>
+
+    <h3>5. back 真实代码</h3>
+    <div class="callout back">
+      <b>back 真实代码 ×2</b>
+      <p>依赖管理实战：smb/go.mod 的 require 列表就是「用 Go 写网管后台」的标准答案（gin/gorm/casbin/fx/redis/jwt/viper/cron，阶段 0
+        读过的那份）——每个依赖的定位阶段 6~7 都会逐个见到。</p>
+      <p>代码生成器（Go 工程的另一面）：smb 的测试 mock 不是手写的，是 <code>go generate</code> 生成的（service/mocks/generate.go）：</p>
+      <pre><code>//go:generate go run go.uber.org/mock/mockgen@v0.6.0 -typed -destination=versionrepo_mock.go -package=mocks smb/smb_server/internal/service VersionRepo</code></pre>
+      <p>这行注释是命令：跑 mockgen 工具自动生成 VersionRepo 接口的测试替身文件（≈ vitest 的 vi.fn()，但产物是完整 .go 文件、版本钉死、团队生成结果一致）。「编辑器智能靠
+        gopls、重复代码靠生成器」——Go 工具链分工。</p>
+    </div>
+
+    <h3>6. 练习</h3>
+    <div class="callout ex">
+      <b>练习 · code/11-packages/</b>
+      <ol>
+        <li>✅ 建子目录 pkg/mathx/（package mathx），导出 Add/Double（大写）与内部 helper（小写），main import 调用，试调小写函数看编译报错</li>
+        <li>✅ go get 一个真实第三方包跑一下，看 go.mod 变化；再 go mod tidy 看清理</li>
+        <li>✅ 写 devices.json（[]Device），ReadFile + json.Unmarshal 解析打印（文件不存在时错误处理）<br>
+          <b>分步操作</b>（新手向，照着做）：
+          <ol type="a">
+            <li><b>json 文件建在哪</b>：自己新建 <code>11-packages/devices.json</code>——和 main.go <b>并排</b>（同一个文件夹）：<pre><code>11-packages/          ← 你站在这里
+├── go.mod
+├── main.go           ← 代码里写 os.ReadFile("devices.json")
+└── devices.json      ← json 文件建在这，引用时【只写文件名】</code></pre></li>
+            <li><b>代码怎么引用</b>：<code>os.ReadFile("devices.json")</code>——不写盘符、不写完整路径，<b>只写文件名</b>。能找到的前提只有一个：<b>终端 cd 到 11-packages 里再 go run .</b>（相对路径从"运行时所在目录"算起，详见 3a 节；IDE 点运行默认站在工作区根，会找不到——带文件 IO 的练习一律终端跑）</li>
+            <li><b>数据哪来的</b>：本练习用 json.Marshal 把程序里的 []Device 变成 json 字节写进文件（3e 四步）；如果你想手动建 json 再只读解析也可以——但 struct 的字段/tag 要和 json 键名对上</li>
+            <li><b>验证三连</b>：正常跑通 → 删 json 看报错 → 改坏 json 看报错（3f 清单）</li>
+          </ol></li>
+        <li>选做（未做）：mkdir internal/secret 放一个包，从 gostudy 根外（另起 module）import 它，看编译器怎么拒绝</li>
+      </ol>
+      <p><b>验收要点（2026-11-04）</b>：① 大小写可见性实验留存 <code>undefined: mathx.helper</code> 编译错误原文；② uuid 的 <code>go get</code> / <code>go mod tidy</code> 前后 go.mod 变化留档；③ json 四步链 Marshal→WriteFile→ReadFile→Unmarshal 全通，<code>&amp;device</code> 传指针正确，错误三连（正常跑 / 删文件 / 改坏 json）已验证；④ 工作目录坑钉死：终端 cd 进模块目录再 <code>go run .</code>（IDE 点运行会站在工作区根，相对路径随之错位）。待改：<code>encodine/json</code> 拼写。</p>
+    </div>
+
+    <h2 id="l2">第二课 · 单元测试 <span class="chip done">已验收</span></h2>
+    <p class="sub">教程外补充（对照 back）。练习落在 code/12-testing/。</p>
+
+    <h3>1. 测试文件与函数</h3>
+    <pre><code>// device_test.go —— 与被测文件同目录同包，_test.go 后缀（go run 自动忽略它，只有 go test 编译）
 func TestDeviceDiscount(t *testing.T) {     // Test 前缀 + 唯一参数 *testing.T
     d := Device{Name: "AP", Price: 100}
     got := d.Discount(0.8)
@@ -215,10 +320,10 @@ func TestDeviceDiscount(t *testing.T) {     // Test 前缀 + 唯一参数 *testi
         t.Errorf("Discount(0.8) = %v, want 80", got)   // 报错但继续跑后续用例
     }
 }</code></pre>
-  <pre><code>go test ./...            # 跑全部测试（≈ vitest run）
+    <pre><code>go test ./...            # 跑全部测试（≈ vitest run）
 go test -run TestDevice  # 只跑一个（≈ vitest -t）
 go test -v               # 显示每个用例（≈ vitest --reporter=verbose）</code></pre>
-  <pre><code># go test -v 的输出长这样（先见个面）：
+    <pre><code># go test -v 的输出长这样（先见个面）：
 === RUN   TestDeviceDiscount
 --- PASS: TestDeviceDiscount (0.00s)
 PASS
@@ -228,10 +333,10 @@ ok      gostudy/code/12-testing    0.012s
 --- FAIL: TestDeviceDiscount (0.00s)
     device_test.go:9: Discount(0.8) = 79.9, want 80
 FAIL</code></pre>
-  <p><code>t.Errorf</code> 记录失败继续跑，<code>t.Fatalf</code> 立即终止本用例——后续断言依赖前面的结果时用 Fatalf（比如响应码都错了，再解析 body 没意义）。</p>
+    <p><code>t.Errorf</code> 记录失败继续跑，<code>t.Fatalf</code> 立即终止本用例——后续断言依赖前面的结果时用 Fatalf（比如响应码都错了，再解析 body 没意义）。</p>
 
-  <h3>2. 表驱动测试（官方范式）</h3>
-  <pre><code>func TestDiscount(t *testing.T) {
+    <h3>2. 表驱动测试（官方范式）</h3>
+    <pre><code>func TestDiscount(t *testing.T) {
     tests := []struct {           // 匿名 struct 切片当用例表（阶段 2 匿名嵌入的近亲：匿名 struct）
         name  string
         price float64
@@ -253,19 +358,48 @@ FAIL</code></pre>
         })
     }
 }</code></pre>
-  <p>用例数据与断言逻辑分离：加用例只加一行、失败时按 name 精确定位、<code>-run TestDiscount/零价格</code> 可单跑某个子用例。这是 Go 官方推荐的标准范式，back 全线在用。</p>
+    <p>用例数据与断言逻辑分离：加用例只加一行、失败时按 name 精确定位、<code>-run TestDiscount/零价格</code> 可单跑某个子用例。这是 Go 官方推荐的标准范式，back 全线在用。</p>
 
-  <h3>3. JS 对照</h3>
+    <h3>2a. Go 命令速查（这些天天敲）</h3>
+  <p class="sub">全部在项目目录下执行；带 <code>./...</code> 的表示「当前目录及所有子目录」。</p>
+  <table class="tbl">
+    <tr><th>命令</th><th>作用</th><th>什么时候用</th></tr>
+    <tr><td><code>go mod init 模块名</code></td><td>创建 go.mod，声明模块身份</td><td>新目录第一次用，只做一次</td></tr>
+    <tr><td><code>go mod tidy</code></td><td>扫描 import，下载缺失依赖 + 删掉不用的</td><td>写完/删完 import 之后</td></tr>
+    <tr><td><code>go get 包@版本</code></td><td>装指定版本，如 <code>go get github.com/gin-gonic/gin@v1.10.0</code></td><td>需要钉死版本时</td></tr>
+    <tr><td><code>go run .</code></td><td>编译并运行当前目录的 main 包（不生成可执行文件）</td><td>开发调试</td></tr>
+    <tr><td><code>go build ./...</code></td><td>编译检查所有包，<b>不运行</b>、不产出文件（加 <code>-o</code> 才产出）</td><td>提交前确认没有编译错误</td></tr>
+    <tr><td><code>go vet ./...</code></td><td>静态检查：格式化串不匹配、可疑代码</td><td>提交前跑一遍</td></tr>
+    <tr><td><code>gofmt -l .</code></td><td><b>列出</b>格式不合规的文件（无输出 = 全部合规）</td><td>检查格式</td></tr>
+    <tr><td><code>gofmt -w .</code></td><td>格式化并<b>写回</b>文件</td><td>修正格式</td></tr>
+    <tr><td><code>go test ./...</code></td><td>跑所有包的测试</td><td>日常</td></tr>
+    <tr><td><code>go test -v</code></td><td>显示每个测试/子测试的名字和结果</td><td>看哪个用例挂了</td></tr>
+    <tr><td><code>go test -run 'TestX/子用例'</code></td><td>只跑匹配的测试（<code>TestXxx</code> 必须是完整函数名）</td><td>单点排查</td></tr>
+    <tr><td><code>go test -cover</code></td><td>显示测试覆盖率</td><td>查漏</td></tr>
+    <tr><td><code>go test -race</code></td><td>开启竞态检测，发现并发读写冲突会打印 <code>DATA RACE</code></td><td>阶段 4 并发验证</td></tr>
+    <tr><td><code>go clean -cache</code></td><td>清编译缓存（安全）</td><td>怀疑缓存导致怪问题</td></tr>
+    <tr><td><code>go clean -modcache</code></td><td>清全部依赖缓存（会重新下载）</td><td>依赖损坏时</td></tr>
+    <tr><td><code>go env GOPROXY</code></td><td>查看模块代理设置</td><td>下载依赖超时</td></tr>
+  </table>
   <div class="callout js">
-    <b>JS 对照</b>
-    <p>vitest 的 expect(got).toBe(want) 好写，但那是框架能力；Go testing 包<b>零依赖、零断言库</b>——if + t.Errorf 就是全部（标准库连 assert 都不提供，社区有 testify 但 net_scan 只在个别处用）。表驱动 ≈ test.each([...])；t.Run ≈ describe/it 层级。<b>测试文件与被测代码同目录同包</b>（不是 __tests__/ 分离）——测试可以访问包内小写私有函数，这是刻意的。</p>
+    <b>npm 对照</b>
+    <p><code>go mod init</code> ≈ <code>npm init</code>；<code>go mod tidy</code> ≈ <code>npm install</code> + 清理；<code>go.sum</code> ≈ <code>package-lock.json</code>。</p>
+    <p><b>最大的不同</b>：没有 <code>node_modules</code>。依赖装在全局缓存 <code>%USERPROFILE%\go\pkg\mod</code>，多个项目共享同一份。</p>
   </div>
 
-  <h3>4. back 真实代码</h3>
-  <div class="callout back">
-    <b>back 真实代码 ×2</b>
-    <p>net_scan 的 Web 层测试——httptest 模拟请求（不用起真服务器）：auth_handlers_test.go 原文风格：</p>
-    <pre><code>func TestAuthMeReturnsAnonymousWhenNotLoggedIn(t *testing.T) {
+  <h3>3. JS 对照</h3>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>vitest 的 expect(got).toBe(want) 好写，但那是框架能力；Go testing 包<b>零依赖、零断言库</b>——if + t.Errorf 就是全部（标准库连 assert 都不提供，社区有
+        testify 但 net_scan 只在个别处用）。表驱动 ≈ test.each([...])；t.Run ≈ describe/it 层级。<b>测试文件与被测代码同目录同包</b>（不是 __tests__/
+        分离）——测试可以访问包内小写私有函数，这是刻意的。</p>
+    </div>
+
+    <h3>4. back 真实代码</h3>
+    <div class="callout back">
+      <b>back 真实代码 ×2</b>
+      <p>net_scan 的 Web 层测试——httptest 模拟请求（不用起真服务器）：auth_handlers_test.go 原文风格：</p>
+      <pre><code>func TestAuthMeReturnsAnonymousWhenNotLoggedIn(t *testing.T) {
     router := newAuthTestRouter(t)                    // 搭测试专用路由（注入测试 repo）
 
     req := httptest.NewRequest(http.MethodGet, "/api/auth/me", nil)  // 造请求
@@ -278,23 +412,26 @@ FAIL</code></pre>
     }
     // 再 json.Unmarshal(resp.Body.Bytes(), &amp;body) 断言字段……
 }</code></pre>
-    <p>表驱动 + httptest 模拟请求 + mock repo 注入 = Go Web 测试标准三件套。smb 的 service 层测试用 gomock 生成的 mock（阶段 5 第一课看过的 go:generate）——接口定义好后 mock 全自动。</p>
-  </div>
+      <p>表驱动 + httptest 模拟请求 + mock repo 注入 = Go Web 测试标准三件套。smb 的 service 层测试用 gomock 生成的 mock（阶段 5 第一课看过的
+        go:generate）——接口定义好后 mock 全自动。</p>
+    </div>
 
-  <h3>5. 练习</h3>
-  <div class="callout ex">
-    <b>练习 · code/12-testing/</b>
-    <ol>
-      <li>给阶段 3 的 Device.Discount 写表驱动测试（≥4 用例含边界）</li>
-      <li>故意写错一个 want，看 go test 失败输出长什么样；再把 Errorf 换 Fatalf 对比行为</li>
-      <li>go test -cover 看覆盖率；go test -run TestDiscount/零价格 单跑子用例</li>
-      <li>选做：写一个接收函数参数的测试辅助函数 verify(t, got, want)——体会 *testing.T 当参数传递（它是普通指针，阶段 2 知识）</li>
-    </ol>
-    <p>完成 = 阶段 5 结业，进入实战。</p>
-  </div>
+    <h3>5. 练习</h3>
+    <div class="callout ex">
+      <b>练习 · code/12-testing/</b>
+      <ol>
+        <li>✅ 给阶段 3 的 Device.Discount 写表驱动测试（≥4 用例含边界）——实做 5 条：正常8折 / 不打折 / 免费 / 涨价（rate=1、rate=0、price=0 边界）</li>
+        <li>✅ 故意写错一个 want，看 go test 失败输出长什么样；再把 Errorf 换 Fatalf 对比行为——两版输出均留档，最终只留 Fatalf</li>
+        <li>✅ go test -cover 看覆盖率（100.0%）；go test -run 'TestDeviceDiscount/免费' 单跑子用例成功</li>
+        <li>✅ 选做：写一个接收函数参数的测试辅助函数 verify(t, got, want)——体会 *testing.T 当参数传递（它是普通指针），并用了 t.Helper()</li>
+      </ol>
+      <p><b>验收要点（2026-11-04）</b>：① 同目录同包才能测——11-packages 是 package main，<b>不可被 import</b>，所以 Test 必须在 12-testing 里自建 device.go；② <code>Errorf</code> 报错继续、<code>Fatalf</code> 立即终止，同时写会重复输出；③ 表驱动 = 匿名 struct 切片 + <code>range</code> + <code>t.Run</code>，加用例只加一行；④ 浮点比较目前靠 <code>100*0.8</code> 恰好等于 80，工程里应改为允许误差（<code>math.Abs(got-want) &lt; 1e-9</code>）或用整数分计算。</p>
+      <p>完成 = 阶段 5 结业，进入实战。</p>
+    </div>
 
-  <div class="pager"><a href="stage-4.html">← 阶段 4 · 并发</a><a href="stage-6.html">阶段 6 · Web 后台实战 →</a></div>
-  <footer class="colophon">进度源文档：<code>go/学习进度.md</code></footer>
-</main>
+    <div class="pager"><a href="stage-4.html">← 阶段 4 · 并发</a><a href="stage-6.html">阶段 6 · Web 后台实战 →</a></div>
+    <footer class="colophon">进度源文档：<code>go/学习进度.md</code></footer>
+  </main>
 </body>
+
 </html>

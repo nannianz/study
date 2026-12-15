@@ -70,4 +70,8 @@
 ## Git 纪律
 
 - **不擅自 `git add` / `commit` / `push`**——文件改完停下汇报，用户明说「提交」才动。
-- 本仓库远端名是 `root`（github.com/nannianz/study）。
+- **「提代码 / 提交」= 本地提交；`push` 必须再单独确认一次**（2026-09-30 立规）。
+- 本仓库远端名是 `root`（github.com/nannianz/study），主分支 `main`。
+- **提交前自检**：`git status --porcelain -uall` 核对文件清单 → 在 `go/` 下 `go build ./...` + `go vet <变更目录>` → `git add -A` 后 `git diff --cached --stat` 逐条对账。这类属**编译期只读检查**，不违反「命令谁敲」原则（`go run` 仍归用户）。
+- **提交信息**：中文，标题概括 + 要点条目 + 验证结论。用文件传消息时注意：本会话 shell 是 **Windows PowerShell 5.1**，`Set-Content -Encoding utf8` 会写入 BOM 并混进提交信息；未推送前可用 `git commit --amend -F <无 BOM 文件>` 补救。
+- 完整流程、踩坑记录（权限报错 / BOM / gofmt 的 CRLF 误报 / PowerShell 把 git stderr 当报错）见 `doc/踩坑与流程.md`。

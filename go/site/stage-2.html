@@ -27,7 +27,7 @@
         <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
       </ul>
     </details></li>
-    <li><details open>
+    <li><details>
       <summary><a class="active" href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
       <ul class="sub">
         <li><a href="stage-2.html#checklist">章节清单</a></li>
@@ -38,7 +38,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st doing">进行中</em></summary>
+      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-3.html#checklist">章节清单</a></li>
         <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
@@ -48,7 +48,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-4.html">阶段 4 · 并发</a></summary>
+      <summary><a href="stage-4.html">阶段 4 · 并发</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-4.html#checklist">章节清单</a></li>
         <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
@@ -56,7 +56,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-5.html">阶段 5 · 工程化</a></summary>
+      <summary><a href="stage-5.html">阶段 5 · 工程化</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-5.html#checklist">章节清单</a></li>
         <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
@@ -64,7 +64,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a></summary>
+      <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-6.html#checklist">章节清单</a></li>
         <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
@@ -73,10 +73,11 @@
         <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
       </ul>
     </details></li>
-    <li><details>
-      <summary><a href="stage-7.html">阶段 7 · 精读 smb</a></summary>
+    <li><details open>
+      <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
       <ul class="sub">
         <li><a href="stage-7.html#checklist">章节清单</a></li>
+        <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
         <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
         <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
         <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
@@ -148,7 +149,63 @@ sub := s[1:3]              // 截取，下标含头不含尾</code></pre>
   <p>切片的本体是一个三字段结构：<b>指向底层数组的指针 + len（装了几个）+ cap（底层数组总共能装几个）</b>。cap 不够时 append 会换一个更大的底层数组搬家。</p>
   <pre><code>s := make([]int, 0, 10)    // 预分配：len=0，cap=10（工程惯例，省去反复搬家）</code></pre>
 
-  <h3>3. JS 对照</h3>
+  <h3>3. 切片常用 API（速查表）</h3>
+  <p class="sub">这六个是你在 back 里每天都会见到的，混个脸熟就够。</p>
+  <table class="tbl">
+    <tr>
+      <th>API</th><th>作用</th><th>用法 / 返回</th><th>坑</th>
+    </tr>
+    <tr>
+      <td><code>len(s)</code></td>
+      <td>当前装了<b>几个</b>元素</td>
+      <td><code>len([]int{1,2,3})</code> → <code>3</code></td>
+      <td>nil 切片返回 0，不 panic。所以「切片空不空」用 <code>len(s)==0</code>，不用 <code>s==nil</code></td>
+    </tr>
+    <tr>
+      <td><code>cap(s)</code></td>
+      <td>底层数组<b>总共能装几个</b></td>
+      <td><code>cap(make([]int,0,10))</code> → <code>10</code></td>
+      <td>cap 不是「上限」——超了 append 会自动换更大的数组（搬家），旧切片随之断开共享</td>
+    </tr>
+    <tr>
+      <td><code>append(s, x...)</code></td>
+      <td>末尾追加，返回<b>新切片</b></td>
+      <td><code>s = append(s, 4)</code><br><code>s = append(s, 5, 6)</code></td>
+      <td><b>必须接住返回值</b>，否则白加；cap 够就原地写，不够就分配新数组并<b>拷贝</b>全部元素</td>
+    </tr>
+    <tr>
+      <td><code>make([]T, len, cap)</code></td>
+      <td>创建切片并预分配</td>
+      <td><code>make([]int, 0, 10)</code> → len 0 / cap 10</td>
+      <td>第二个参数是 <b>len</b>：<code>make([]int, 10)</code> 会得到 10 个 0，不是空切片</td>
+    </tr>
+    <tr>
+      <td><code>copy(dst, src)</code></td>
+      <td>把 src 的值拷进 dst</td>
+      <td>返回<b>实际拷贝个数</b>（Int）</td>
+      <td>只拷 <code>min(len(dst), len(src))</code> 个；<b>不会</b>给 dst 扩容，dst 长度不够就只拷前面几个</td>
+    </tr>
+    <tr>
+      <td><code>s[i:j]</code></td>
+      <td>截出一段子切片</td>
+      <td><code>s[1:3]</code> → 下标 1、2（含头不含尾）</td>
+      <td><b>共享底层数组</b>，不是拷贝：改 <code>sub[0]</code> 就是改 <code>s[1]</code>；要真拷贝用 <code>copy</code> 或 <code>append([]T(nil), s...)</code></td>
+    </tr>
+  </table>
+  <pre><code>s := make([]int, 0, 3)
+fmt.Println(len(s), cap(s))        // 0 3
+
+s = append(s, 1, 2, 3)
+fmt.Println(len(s), cap(s))        // 3 3
+
+s = append(s, 4)                   // 第 4 个装不下 → 搬家
+fmt.Println(len(s), cap(s))        // 4 6   ← cap 翻倍了（扩容策略）
+
+sub := s[1:3]                      // 共享底层数组
+sub[0] = 99
+fmt.Println(s)                     // [1 99 3 4]  ← 原切片也变了</code></pre>
+
+  <h3>4. JS 对照</h3>
   <div class="callout js">
     <b>JS 对照</b>
     <p><b>相同点</b>：动态长度、<code>append</code> ≈ <code>push</code>、下标访问、都能遍历。</p>
@@ -159,7 +216,7 @@ sub := s[1:3]              // 截取，下标含头不含尾</code></pre>
     <p>③ <b>append 搬家后共享断开</b>：对 sub append 触发搬家后，sub 与 s 各自为政。</p>
   </div>
 
-  <h3>4. 看真项目：parseTagsQuery（smb · sitecontroller.go）</h3>
+  <h3>5. 看真项目：parseTagsQuery（smb · sitecontroller.go）</h3>
   <div class="callout back">
     <b>back 真实代码</b>
     <p>解析 tags 查询参数的实用函数（每个列表接口都用得上）：</p>
@@ -176,7 +233,7 @@ return out</code></pre>
     <p>三个讲义知识点在 8 行真实代码里全部出现：<code>make</code> 预分配（Go 工程惯例，已知长度就别让 append 反复搬家）、切片截取共享、append 接住。</p>
   </div>
 
-  <h3>5. 练习（5 个任务）</h3>
+  <h3>6. 练习（5 个任务）</h3>
   <div class="callout ex">
     <b>练习 · code/02-slice/ ✅（2026-09-07 验收：任务全覆盖 + 超纲的 &s[0] 地址打印观察搬家）</b>
     <ol>
@@ -200,6 +257,59 @@ delete(m, "b")      // 删
 n := make(map[string]int)  // 空映射
 var nilM map[string]int    // ⚠️ nil map：只读安全，写入直接 panic</code></pre>
   <p>key 必须是<b>可比较类型</b>（string/int/bool 可以；slice/map/函数不行）。</p>
+  <table class="tbl">
+    <tr>
+      <th>API</th><th>作用</th><th>用法 / 返回</th><th>坑</th>
+    </tr>
+    <tr>
+      <td><code>m[k]</code></td>
+      <td>按键取值</td>
+      <td>返回该 key 的值</td>
+      <td>key 不存在返回<b>零值</b>（int→0、string→""），分不清「不存在」和「值就是 0」</td>
+    </tr>
+    <tr>
+      <td><code>v, ok := m[k]</code></td>
+      <td>取值 + 判断存在</td>
+      <td><code>ok</code> 是 bool：存在 true / 不存在 false</td>
+      <td>Go 没有 <code>undefined</code>，判断 key 在不在<b>只能</b>靠这个双返回值</td>
+    </tr>
+    <tr>
+      <td><code>m[k] = v</code></td>
+      <td>新增 / 覆盖</td>
+      <td>key 不存在就插入，存在就覆盖</td>
+      <td>nil map 上执行会 <b>panic</b>，必须先用 <code>make</code> 或字面量初始化</td>
+    </tr>
+    <tr>
+      <td><code>delete(m, k)</code></td>
+      <td>删除一个 key</td>
+      <td>无返回值</td>
+      <td>删不存在的 key <b>不报错</b>（静默忽略），所以不能靠它判断 key 是否存在</td>
+    </tr>
+    <tr>
+      <td><code>len(m)</code></td>
+      <td>键值对个数</td>
+      <td><code>len(map[string]int{"a":1})</code> → <code>1</code></td>
+      <td>返回的是<b>键</b>数量，不是所有值的数量；nil map 返回 0</td>
+    </tr>
+    <tr>
+      <td><code>make(map[K]V)</code></td>
+      <td>创建空 map</td>
+      <td><code>m := make(map[string]int)</code></td>
+      <td>与 <code>var m map[string]int</code> 不同：前者可写，后者是 nil（读安全、写 panic）</td>
+    </tr>
+    <tr>
+      <td><code>for k, v := range m</code></td>
+      <td>遍历</td>
+      <td>每次拿到一个键值对</td>
+      <td><b>顺序随机</b>（Go 故意洗牌），需要有序就先取 key 排序</td>
+    </tr>
+    <tr>
+      <td><code>clear(m)</code></td>
+      <td>清空所有键值对</td>
+      <td>Go 1.21+，容量保留</td>
+      <td>不是删除变量本身，只是清内容；老代码里用重新 make 代替</td>
+    </tr>
+  </table>
 
   <h3>2. JS 对照</h3>
   <div class="callout js">

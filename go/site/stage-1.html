@@ -18,7 +18,7 @@
         <li><a href="stage-0.html#trouble">排障实录</a></li>
       </ul>
     </details></li>
-    <li><details open>
+    <li><details>
       <summary><a class="active" href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
       <ul class="sub">
         <li><a href="stage-1.html#checklist">章节清单</a></li>
@@ -38,7 +38,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st doing">进行中</em></summary>
+      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-3.html#checklist">章节清单</a></li>
         <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
@@ -48,7 +48,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-4.html">阶段 4 · 并发</a></summary>
+      <summary><a href="stage-4.html">阶段 4 · 并发</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-4.html#checklist">章节清单</a></li>
         <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
@@ -56,7 +56,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-5.html">阶段 5 · 工程化</a></summary>
+      <summary><a href="stage-5.html">阶段 5 · 工程化</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-5.html#checklist">章节清单</a></li>
         <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
@@ -64,7 +64,7 @@
       </ul>
     </details></li>
     <li><details>
-      <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a></summary>
+      <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a><em class="st done">已完成</em></summary>
       <ul class="sub">
         <li><a href="stage-6.html#checklist">章节清单</a></li>
         <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
@@ -73,10 +73,11 @@
         <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
       </ul>
     </details></li>
-    <li><details>
-      <summary><a href="stage-7.html">阶段 7 · 精读 smb</a></summary>
+    <li><details open>
+      <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
       <ul class="sub">
         <li><a href="stage-7.html#checklist">章节清单</a></li>
+        <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
         <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
         <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
         <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
@@ -195,6 +196,60 @@ len("a")             // 1
 len([]rune("中国"))   // 2 —— 转成码点数组后才是「字符数」</code></pre>
     <p>一句话：<b>Go 的 <code>len(string)</code> 永远是字节数，想要「字符数」先转 <code>[]rune</code></b>。JS 的 length 数码元、Go 的 len 数字节——两边都不是人类直觉的「字数」，但 Go 的规则更简单粗暴。</p>
   </div>
+
+  <h3>5a. fmt 打印速查（天天用，背下来）</h3>
+  <p><b>三个打印函数的分工</b>——这行 90% 的新手坑都在这里：</p>
+  <table class="tbl">
+    <tr><th>函数</th><th>会格式化吗</th><th>自动加空格/换行吗</th><th>例子与输出</th></tr>
+    <tr>
+      <td><code>fmt.Println(a, b)</code></td>
+      <td>❌ 不会，原样输出</td>
+      <td>✅ 参数间加空格，末尾换行</td>
+      <td><code>Println("x=", 1)</code> → <code>x= 1</code></td>
+    </tr>
+    <tr>
+      <td><code>fmt.Printf(format, a...)</code></td>
+      <td>✅ 按格式串替换</td>
+      <td>❌ 不换行（要自己写 <code>\n</code>）</td>
+      <td><code>Printf("x=%d\n", 1)</code> → <code>x=1</code></td>
+    </tr>
+    <tr>
+      <td><code>fmt.Print(a, b)</code></td>
+      <td>❌ 不会</td>
+      <td>❌ 都不加（仅当两边都不是字符串时补空格）</td>
+      <td><code>Print("x=", 1)</code> → <code>x=1</code></td>
+    </tr>
+  </table>
+  <div class="callout pit">
+    <b>经典坑：把格式串喂给 Println</b>
+    <p><code>fmt.Println("协程 %d 完成", id)</code> → 输出 <code>协程 %d 完成 3</code>，<code>%d</code> 原样打出来了。</p>
+    <p><b>规则</b>：只要字符串里带 <code>%</code> 占位符，就必须用 <code>Printf</code>；否则用 <code>Println</code>。</p>
+  </div>
+
+  <p><b>常用动词</b>：</p>
+  <table class="tbl">
+    <tr><th>动词</th><th>含义</th><th>例子（值 → 输出）</th></tr>
+    <tr><td><code>%v</code></td><td>默认格式，最通用</td><td><code>Device{1,"AP1"}</code> → <code>{1 AP1}</code></td></tr>
+    <tr><td><code>%+v</code></td><td><b>带字段名</b>（调试 struct 首选）</td><td>→ <code>{ID:1 Name:AP1}</code></td></tr>
+    <tr><td><code>%#v</code></td><td>Go 语法表示（能看到类型）</td><td>→ <code>main.Device{ID:1, Name:"AP1"}</code></td></tr>
+    <tr><td><code>%T</code></td><td>变量<b>类型</b></td><td><code>%T</code> 对 3.14 → <code>float64</code></td></tr>
+    <tr><td><code>%d</code></td><td>十进制整数</td><td><code>42</code></td></tr>
+    <tr><td><code>%s</code></td><td>字符串</td><td><code>AP1</code></td></tr>
+    <tr><td><code>%q</code></td><td>带双引号的字符串（看空白/转义）</td><td><code>"AP1"</code></td></tr>
+    <tr><td><code>%f</code> / <code>%.2f</code></td><td>浮点 / 保留两位小数</td><td><code>3.140000</code> / <code>3.14</code></td></tr>
+    <tr><td><code>%t</code></td><td>布尔</td><td><code>true</code></td></tr>
+    <tr><td><code>%p</code></td><td>指针地址（阶段 2 观察 append 搬家用过）</td><td><code>0xc0000140a0</code></td></tr>
+    <tr><td><code>%c</code></td><td>按字符（rune）打印</td><td><code>%c</code> 对 65 → <code>A</code></td></tr>
+    <tr><td><code>%%</code></td><td>输出一个字面 <code>%</code></td><td><code>100%%</code> → <code>100%</code></td></tr>
+  </table>
+  <pre><code>d := Device{ID: 1, Name: "AP1"}
+fmt.Printf("%v\n", d)      // {1 AP1}
+fmt.Printf("%+v\n", d)     // {ID:1 Name:AP1}      ← 调试最常用
+fmt.Printf("%T\n", d)      // main.Device
+
+fmt.Printf("%.2f\n", 3.14159)   // 3.14
+fmt.Printf("%q\n", "AP1")       // "AP1"
+fmt.Printf("%c %c\n", 65, 20320) // A 你</code></pre>
 
   <h3>6. 看真项目怎么写（smb · sitecontroller.go）</h3>
   <div class="callout back">

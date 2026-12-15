@@ -1,235 +1,551 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>阶段 4 · 并发 — Go 从零学习</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>阶段 4 · 并发 — Go 从零学习</title>
+  <link rel="stylesheet" href="assets/style.css">
 </head>
+
 <body>
-<nav class="sidebar">
-  <a class="brand" href="index.html">Go 从零学习<span>JS 背景 → 满足后台开发要求</span></a>
-  <ol class="nav">
-    <li><a href="index.html">总览 · 学习计划</a></li>
-    <li><details>
-      <summary><a href="stage-0.html">阶段 0 · 环境搭建</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-0.html#checklist">章节清单</a></li>
-        <li><a href="stage-0.html#trouble">排障实录</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-1.html#checklist">章节清单</a></li>
-        <li><a href="stage-1.html#l1">第一课 · 变量与类型</a></li>
-        <li><a href="stage-1.html#l2">第二课 · 常量与运算符</a></li>
-        <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-2.html#checklist">章节清单</a></li>
-        <li><a href="stage-2.html#l1">第一课 · 数组与切片</a></li>
-        <li><a href="stage-2.html#l2">第二课 · map 与 range</a></li>
-        <li><a href="stage-2.html#l3">第三课 · 结构体</a></li>
-        <li><a href="stage-2.html#l4">第四课 · 指针与转换</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st doing">进行中</em></summary>
-      <ul class="sub">
-        <li><a href="stage-3.html#checklist">章节清单</a></li>
-        <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
-        <li><a href="stage-3.html#l2">第二课 · 接口与断言</a></li>
-        <li><a href="stage-3.html#l3">第三课 · 错误处理</a></li>
-        <li><a href="stage-3.html#l4">第四课 · 泛型·递归·正则</a></li>
-      </ul>
-    </details></li>
-    <li><details open>
-      <summary><a class="active" href="stage-4.html">阶段 4 · 并发</a></summary>
-      <ul class="sub">
-        <li><a href="stage-4.html#checklist">章节清单</a></li>
-        <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
-        <li><a href="stage-4.html#l2">第二课 · sync 与 select</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-5.html">阶段 5 · 工程化</a></summary>
-      <ul class="sub">
-        <li><a href="stage-5.html#checklist">章节清单</a></li>
-        <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
-        <li><a href="stage-5.html#l2">第二课 · 单元测试</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a></summary>
-      <ul class="sub">
-        <li><a href="stage-6.html#checklist">章节清单</a></li>
-        <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
-        <li><a href="stage-6.html#l2">第二课 · gin 框架</a></li>
-        <li><a href="stage-6.html#l3">第三课 · gorm ORM</a></li>
-        <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-7.html">阶段 7 · 精读 smb</a></summary>
-      <ul class="sub">
-        <li><a href="stage-7.html#checklist">章节清单</a></li>
-        <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
-        <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
-        <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
-        <li><a href="stage-7.html#l4">第四课 · 毕业精读</a></li>
-      </ul>
-    </details></li>
-  </ol>
-</nav>
-<main>
-  <h1>阶段 4 · 并发</h1>
-  <p class="sub">目标：理解 goroutine 与 channel，建立「并发要考虑数据竞争」的意识——JS 单线程思维的最大转变。<span class="chip todo">未开始</span></p>
+  <nav class="sidebar">
+    <a class="brand" href="index.html">Go 从零学习<span>JS 背景 → 满足后台开发要求</span></a>
+    <ol class="nav">
+      <li><a href="index.html">总览 · 学习计划</a></li>
+      <li>
+        <details>
+          <summary><a href="stage-0.html">阶段 0 · 环境搭建</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-0.html#checklist">章节清单</a></li>
+            <li><a href="stage-0.html#trouble">排障实录</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-1.html#checklist">章节清单</a></li>
+            <li><a href="stage-1.html#l1">第一课 · 变量与类型</a></li>
+            <li><a href="stage-1.html#l2">第二课 · 常量与运算符</a></li>
+            <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-2.html#checklist">章节清单</a></li>
+            <li><a href="stage-2.html#l1">第一课 · 数组与切片</a></li>
+            <li><a href="stage-2.html#l2">第二课 · map 与 range</a></li>
+            <li><a href="stage-2.html#l3">第三课 · 结构体</a></li>
+            <li><a href="stage-2.html#l4">第四课 · 指针与转换</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-3.html#checklist">章节清单</a></li>
+            <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
+            <li><a href="stage-3.html#l2">第二课 · 接口与断言</a></li>
+            <li><a href="stage-3.html#l3">第三课 · 错误处理</a></li>
+            <li><a href="stage-3.html#l4">第四课 · 泛型·递归·正则</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-4.html">阶段 4 · 并发</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-4.html#checklist">章节清单</a></li>
+            <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
+            <li><a href="stage-4.html#l2">第二课 · sync 与 select</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-5.html">阶段 5 · 工程化</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-5.html#checklist">章节清单</a></li>
+            <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
+            <li><a href="stage-5.html#l2">第二课 · 单元测试</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-6.html#checklist">章节清单</a></li>
+            <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
+            <li><a href="stage-6.html#l2">第二课 · gin 框架</a></li>
+            <li><a href="stage-6.html#l3">第三课 · gorm ORM</a></li>
+            <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
+          <ul class="sub">
+            <li><a href="stage-7.html#checklist">章节清单</a></li>
+            <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
+            <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
+            <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
+            <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
+            <li><a href="stage-7.html#l4">第四课 · 毕业精读</a></li>
+          </ul>
+        </details>
+      </li>
+    </ol>
+  </nav>
+  <main>
+    <h1>阶段 4 · 并发</h1>
+    <p class="sub">目标：理解 goroutine 与 channel，建立「并发要考虑数据竞争」的意识——JS 单线程思维的最大转变。<span class="chip done">已完成</span></p>
 
-  <h2 id="checklist">章节 checklist</h2>
-  <ul class="tasks">
-    <li class="todo">Go 并发（ch26）：goroutine、channel（无缓冲/带缓冲）、遍历与关闭</li>
-    <li class="todo">补充：sync.WaitGroup、sync.Mutex、select（教程较浅，结合 back 补）</li>
-  </ul>
+    <h2 id="checklist">章节 checklist</h2>
+    <ul class="tasks">
+      <li class="done">Go 并发（ch26）：goroutine、channel（无缓冲/带缓冲）、遍历与关闭<span class="note">09-goroutine 验收：10 协程、produce/range、死锁复现、comma-ok、关闭后读</span></li>
+      <li class="done">补充：sync.WaitGroup、sync.Mutex、select（教程较浅，结合 back 补）<span class="note">10-channel 验收：WaitGroup、counter 竞态、select 超时、闭包坑</span></li>
+    </ul>
 
-  <h2>JS 对照重点</h2>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>单线程事件循环 vs 多协程真并行：JS 的 async 是「协作式调度」，goroutine 是抢占式、可跑满多核。</p>
-    <p><code>go func(){...}()</code> ≈ 触发异步任务，但<b>通信方式完全不同</b>：JS 靠 Promise 链/回调取值，Go 靠 channel 传值（值发过去，不是共享变量）。</p>
-    <p>channel ≈ MessageChannel/消息队列，但有<b>阻塞语义</b>：没人收就卡住（这正是 Go 想要的同步点）。</p>
-    <p><b>数据竞争要加锁（Mutex）</b>——JS 永远不需要锁，这章是思维转变最大的一章。</p>
-  </div>
+    <h2>JS 对照重点</h2>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>单线程事件循环 vs 多协程真并行：JS 的 async 是「协作式调度」，goroutine 是抢占式、可跑满多核。</p>
+      <p><code>go func(){...}()</code> ≈ 触发异步任务，但<b>通信方式完全不同</b>：JS 靠 Promise 链/回调取值，Go 靠 channel 传值（值发过去，不是共享变量）。</p>
+      <p>channel ≈ MessageChannel/消息队列，但有<b>阻塞语义</b>：没人收就卡住（这正是 Go 想要的同步点）。</p>
+      <p><b>数据竞争要加锁（Mutex）</b>——JS 永远不需要锁，这章是思维转变最大的一章。</p>
+    </div>
 
-  <h2>back 对照</h2>
-  <div class="callout back">
-    <b>back 真实代码</b>
-    <p><code>D:\project\back\csp\dispatch_grpc\cmd\main.go</code>：<code>go func()</code> + channel + <code>&lt;-forever</code> 挂起主协程（写法旧但最直白）：</p>
-    <pre><code>go func() {
-    // 起一个后台协程干活，结果通过 channel 送回
-}()
+    <h2>back 对照</h2>
+    <div class="callout back">
+      <b>back 真实代码</b>
+      <p><code>D:\project\back\csp\dispatch_grpc\cmd\main.go</code> 真实入口（完整，非节选）：</p>
+      <pre><code>func main() {
+    go healthCheck()
 
-&lt;-forever   // 主协程阻塞在这里，永远等一个不会来的值 → 进程不退出</code></pre>
-    <p><code>D:\project\back\smb</code> 的 MQTT 消息并发处理（阶段 7 再深入）。</p>
-  </div>
+    mtchal := make(chan [2]string, 10)  // 创建管道：MQTT 消息 = [topic, 内容] 二元组
+    go dis.Mqttprocess(mtchal)          // 生产者协程：监听 MQTT，收到消息塞进管道
+    go dis.Listener(mtchal)             // 消费者协程：从管道取消息处理
 
-  <h2>练习规划</h2>
-  <div class="callout ex">
-    <b>练习</b>
-    <p><code>code/09-goroutine/</code>（并发 10 任务、生产者消费者）· <code>code/10-channel/</code>（WaitGroup、Mutex 竞态、select 超时）</p>
-  </div>
+    forever := make(chan bool)
+    &lt;-forever                           // 主协程挂起：等一个永远不来的值 → 进程常驻
+}</code></pre>
+      <p>一个 channel 串起两个协程：<b>Mqttprocess 发 → Listener 收</b>，主协程只负责挂起。生产/消费两端的真实代码见第一课第 10 节。</p>
+    </div>
 
-  <h2 id="l1">第一课 · goroutine 与 channel <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">覆盖 ch26 上半。练习落在 code/09-goroutine/。</p>
+    <h2>练习规划</h2>
+    <div class="callout ex">
+      <b>练习</b>
+      <p><code>code/09-goroutine/</code>（并发 10 任务、生产者消费者）· <code>code/10-channel/</code>（WaitGroup、Mutex 竞态、select 超时）
+      </p>
+    </div>
 
-  <h3>1. goroutine：go 一个函数就是并发（完整版）</h3>
-  <pre><code>func worker(id int) {
+    <h2 id="l1">第一课 · goroutine 与 channel <span class="chip done">已完成</span></h2>
+    <p class="sub">覆盖 ch26 上半。练习落在 code/09-goroutine/。这是从 JS 转 Go 思维转变最大的一课。</p>
+
+    <h3>1. 什么是 goroutine（协程）</h3>
+    <p><b>一句话</b>：在函数前面加一个 <code>go</code> 关键字，这个函数就跑在一条新的协程里了，原来的代码继续往下走，不等它。</p>
+    <p><b>通俗类比</b>：你在办公室（main 协程）干活，喊了一声「小王去复印资料」（<code>go worker()</code>），你没等小王回来就继续敲键盘。小王在另一个房间同时干活——这就是<b>并发</b>。
+    </p>
+    <p><b>为什么轻量</b>：Go 协程初始栈只有 2KB（系统线程 1MB），创建开销极小，起百万个不费劲。Go 运行时（不是操作系统）在少数几个系统线程上调度这些协程——协程切换不进内核，比线程快得多。</p>
+
+    <h3>2. go 关键字：立即并发（完整版）</h3>
+    <pre><code>func worker(id int) {
     fmt.Printf("协程 %d 开工\n", id)
 }
 
 func main() {
     for i := 1; i &lt;= 5; i++ {
-        go worker(i)          // 加个 go 前缀 → 这个函数跑在新协程里，立即返回继续循环
+        go worker(i)       // ← 加 go 前缀：worker 跑在协程里，立即返回继续循环
+        //                 //   不等 worker 执行完，main 继续下一轮
     }
-    fmt.Println("main 已经跑完了，不等它们")
-    // ← 大概率一个协程都没打印：main 协程退出，其他协程直接陪葬
+    fmt.Println("main 已经跑完了")
+    // ← 大概率一个协程都没打印出来
+    //   因为 main 协程走到末尾退出 → 所有子协程直接陪葬
 }</code></pre>
-  <pre><code>go func() {                  // 匿名函数版本（back 里最常见的形态）
+    <pre><code>// 匿名函数版本（back 工程里最常见的形态）
+go func() {
     fmt.Println("并发干活")
-}()                           // 注意：go 定义完要立刻 () 调起来</code></pre>
-  <p>协程是 Go 运行时调度的轻量线程（初始栈 2KB，对比系统线程 1MB），百万个不费劲。两个铁律：<b>main 退出全家陪葬</b>（所以需要「等」的机制——下节课 WaitGroup）；<b>调度顺序不可预测</b>（把上面 `main 已经跑完了` 换成 `time.Sleep(time.Second)` 多跑几次，1~5 的打印顺序每次不同——goroutine 不是排队执行）。</p>
+}()                        // ← 注意：go 定义完要立刻 () 调起来
+                           //   不加 () 就只是定义了一个函数，没执行</code></pre>
 
-  <h3>2. channel：协程间的传值管道（完整版）</h3>
-  <pre><code>// 生产者消费者：最经典的完整模型
-func produce(ch chan&lt;- string) {       // chan&lt;- 只发送（方向限定，阶段 3 学的类型语法）
+    <h3>3. goroutine 两个铁律</h3>
+    <table class="grid">
+      <tr>
+        <th>铁律</th>
+        <th>含义</th>
+        <th>后果</th>
+        <th>解决方案</th>
+      </tr>
+      <tr>
+        <td><b>main 退出全家陪葬</b></td>
+        <td>main 协程走到末尾，所有子协程被杀</td>
+        <td>协程白跑了，什么都没打印</td>
+        <td>需要「等」的机制：sleep（临时）→ WaitGroup（下节课）</td>
+      </tr>
+      <tr>
+        <td><b>调度顺序不可预测</b></td>
+        <td>5 个协程谁先执行不确定</td>
+        <td>每次运行打印顺序不同</td>
+        <td>不要依赖执行顺序，用 channel 协调</td>
+      </tr>
+    </table>
+    <p>验证铁律 2：把上面 <code>fmt.Println("main 已经跑完了")</code> 换成 <code>time.Sleep(time.Second)</code>，多跑几次，1~5
+      的打印顺序每次不同——goroutine 不是排队执行。</p>
+
+    <h3>4. 什么是 channel（管道）</h3>
+    <p><b>一句话</b>：channel 是协程之间传值的管道。一个协程往里塞值，另一个协程从里取值。</p>
+    <p><b>通俗类比</b>：传送带。工人 A（生产者）把零件放上传送带，工人 B（消费者）从传送带取零件。传送带就是 channel。</p>
+    <p><b>核心语法</b>：</p>
+    <pre><code>ch := make(chan string)   // 创建一个传 string 的无缓冲 channel
+ch &lt;- "hello"              // 发送：把 "hello" 塞进管道（没人收就卡住等）
+msg := &lt;-ch               // 接收：从管道取一个值（没人发就卡住等）
+                           //   ← 箭头方向 = 数据流向</code></pre>
+    <p><b>关键特性：阻塞</b>。发送方没人收就卡住，接收方没人发也卡住。这不是 bug，是<b>设计</b>——阻塞就是同步点，保证两个协程在此「碰头」。</p>
+
+    <h3>5. 无缓冲 channel：交接棒式同步</h3>
+    <pre><code>// 生产者消费者：最经典的完整模型
+func produce(ch chan&lt;- string) {       // chan&lt;- 只发送（方向限定：只能往里塞）
     for i := 1; i &lt;= 3; i++ {
         ch &lt;- fmt.Sprintf("任务%d", i)  // 发送：没接收者就阻塞等
-    }
+    }                                   //   无缓冲 = 必须有人同时在那接，才能塞进去
     close(ch)                          // 生产完关闭——告诉消费者「没有更多了」
 }
 
 func main() {
-    ch := make(chan string)            // 无缓冲：发送和接收必须同时就位（交接棒）
-    go produce(ch)
+    ch := make(chan string)            // 无缓冲 channel：发送和接收必须同时就位（交接棒）
+    go produce(ch)                     // 起一个协程生产
 
-    for task := range ch {             // range 持续接收；channel 关闭且读空后自动退出循环
-        fmt.Println("收到:", task)      // 任务1 / 任务2 / 任务3（顺序稳定——单个 channel 保证次序）
-    }
+    for task := range ch {             // range 持续接收
+        fmt.Println("收到:", task)      // 任务1 / 任务2 / 任务3（顺序稳定）
+    }                                  // channel 关闭且读空后，range 自动退出循环
     fmt.Println("生产者已关闭，消费者退出")
 }</code></pre>
-  <pre><code>ch2 := make(chan int, 3)   // 带缓冲：先备 3 个格子
-ch2 &lt;- 1; ch2 &lt;- 2; ch2 &lt;- 3   // 装满前发送不阻塞
-// ch2 &lt;- 4                  // ← 第 4 个阻塞，直到有人取走一个
+    <p><b>为什么叫「交接棒」</b>：无缓冲 channel 没有暂存空间，发送方把值递出去的那一刻，接收方必须同时在场接住——像接力赛交接棒，两个人必须在同一瞬间面对面。这就是同步点。</p>
 
-// 关闭后的接收语义（三段论）：
-v, ok := &lt;-ch2            // comma-ok 第三兄弟！map 判存在/类型断言/channel 判开没关
-                           // 关闭后：先收到历史值 (v, true)，收完收到零值 (0, false)
-// ch2 &lt;- 9                // ← 向已关闭 channel 发送 = panic（关闭由发送方做，接收方永远别 close）</code></pre>
-  <p>口诀：<b>不要通过共享内存来通信，而要通过通信来共享内存</b>——数据从一个协程「发」给另一个（值拷贝过去），而不是两个协程抢同一个变量。nil 容忍表补最后一行（阶段 2 那张表的缺项）：<b>nil channel 收发都永久阻塞</b>——不 panic、死等，select 里常用来「关掉」某个分支。</p>
+    <h3>6. 带缓冲 channel：传送带暂存</h3>
+    <pre><code>ch2 := make(chan int, 3)   // 带缓冲：先备 3 个格子（传送带能放 3 个零件）
+ch2 &lt;- 1; ch2 &lt;- 2; ch2 &lt;- 3   // 装满前发送不阻塞（3 个格子还没满）
+// ch2 &lt;- 4                  // ← 第 4 个阻塞！缓冲满了，直到有人取走一个才能继续塞</code></pre>
+    <table class="grid">
+      <tr>
+        <th></th>
+        <th>无缓冲 <code>make(chan T)</code></th>
+        <th>带缓冲 <code>make(chan T, N)</code></th>
+      </tr>
+      <tr>
+        <td>暂存空间</td>
+        <td>0 个格子</td>
+        <td>N 个格子</td>
+      </tr>
+      <tr>
+        <td>发送何时阻塞</td>
+        <td>没有接收者就立即阻塞</td>
+        <td>缓冲满了才阻塞</td>
+      </tr>
+      <tr>
+        <td>同步性</td>
+        <td>强同步（交接棒）</td>
+        <td>弱同步（传送带暂存）</td>
+      </tr>
+      <tr>
+        <td>适用场景</td>
+        <td>两个协程必须碰头的同步点</td>
+        <td>削峰填谷，缓冲生产消费速度差</td>
+      </tr>
+    </table>
 
-  <h3>3. JS 对照</h3>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p><b>调度模型</b>：JS 单线程事件循环，async 是「协作式」排队（一个死循环全卡）；goroutine 多核真并行、抢占式——失去「反正单线程不会打架」的安全感。</p>
-    <p><b>取值方式</b>：JS 异步拿结果靠 Promise.then/await（注册回调，不阻塞）；<code>v := &lt;-ch</code> 是<b>真的阻塞等待</b>——协程挂起让出 CPU，值到了再醒。channel ≈ MessageChannel + 阻塞语义；「交接棒」式同步 ≈ 无缓冲 channel。</p>
-    <p><b>闭包捕获坑（JS 老朋友）</b>：<code>for i := ... { go func(){ fmt.Println(i) }() }</code> 在 Go 1.22 前所有协程共享循环变量 i（打印全是最后一个值）——和 JS 的 <code>var</code> 循环捕获坑一模一样，Go 1.22 起才修成每次迭代新变量（≈ JS 的 let）。back 里的防御写法是老风格但永远正确：<code>go func(id int){...}(i)</code> 参数传值。</p>
-    <p><b>易踩坑 ×2</b>：① main 不等就退出，协程白跑；② 无缓冲 channel 同一协程自发自收 = 死锁（fatal error: all goroutines are asleep）。</p>
-  </div>
+    <h3>7. channel 关闭语义（三段论）</h3>
+    <pre><code>// 关闭后的接收语义（三段论）：
+v, ok := &lt;-ch2            // comma-ok 第三兄弟！
+                           //   map 判存在 / 类型断言 / channel 判开没关
 
-  <h3>4. back 真实代码</h3>
-  <div class="callout back">
-    <b>back 真实代码</b>
-    <p>csp 主进程的经典三件套（go func + channel + 阻塞挂起）：</p>
-    <pre><code>mtchal := make(chan [2]string, 10)   // 带缓冲 channel——元素还是数组！（阶段 2：chan 的元素类型可以是任何类型）
-forever := make(chan bool)           // 永远不会被发送的 channel
+// 阶段 1：channel 还没关，有值 → (真实值, true)
+// 阶段 2：channel 关了，还有历史值没取 → (历史值, true)
+// 阶段 3：channel 关了，历史值取完了 → (零值, false) ← 不会 panic，一直返回零值
 
-go func() {
-    for msg := range inputCh {       // 后台协程：收消息、干活
-        resultCh &lt;- handle(msg)
+// ch2 &lt;- 9                // ← 向已关闭 channel 发送 = panic！
+                           //   关闭由发送方做，接收方永远别 close</code></pre>
+    <p><b>谁负责 close</b>：生产者（发送方）。因为只有发送方知道「我发完了」。接收方 close 会导致生产者下一次发送 panic。</p>
+
+    <h3>7a. channel 操作速查表</h3>
+    <p class="sub">所有 channel 操作就这九个，把「阻塞还是 panic」记住就够了。</p>
+    <table class="tbl">
+      <tr><th>操作</th><th>写法</th><th>作用</th><th>阻塞 / panic 条件</th></tr>
+      <tr>
+        <td>创建（无缓冲）</td>
+        <td><code>make(chan int)</code></td>
+        <td>容量 0，发送必须等到有人接</td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td>创建（带缓冲）</td>
+        <td><code>make(chan int, 3)</code></td>
+        <td>容量 3，装得下就不阻塞</td>
+        <td>容量必须是常量或变量，不能是负数</td>
+      </tr>
+      <tr>
+        <td>发送</td>
+        <td><code>ch &lt;- v</code></td>
+        <td>把 v 塞进管道</td>
+        <td>无接收者 / 缓冲已满 → <b>阻塞</b>；channel 已关闭 → <b>panic</b></td>
+      </tr>
+      <tr>
+        <td>接收</td>
+        <td><code>v := &lt;-ch</code></td>
+        <td>取一个值</td>
+        <td>管道空且没关闭 → <b>阻塞</b>；已关闭 → 立即返回<b>零值</b>（不阻塞）</td>
+      </tr>
+      <tr>
+        <td>接收 + 判关闭</td>
+        <td><code>v, ok := &lt;-ch</code></td>
+        <td><code>ok=false</code> 表示「已关闭且取空了」</td>
+        <td>同接收；<code>ok</code> 技巧和 map 的 <code>v, ok</code> 完全同源</td>
+      </tr>
+      <tr>
+        <td>关闭</td>
+        <td><code>close(ch)</code></td>
+        <td>告诉接收方「不会再有新值」</td>
+        <td><b>重复 close → panic</b>；只有发送方该调，接收方调用会害生产者 panic</td>
+      </tr>
+      <tr>
+        <td>遍历</td>
+        <td><code>for v := range ch</code></td>
+        <td>一直取，直到 channel 关闭</td>
+        <td>channel <b>不关闭</b>且数据取完 → 永久阻塞（最常见的死锁来源）</td>
+      </tr>
+      <tr>
+        <td>当前长度</td>
+        <td><code>len(ch)</code></td>
+        <td>缓冲里还有几个值没取</td>
+        <td>无缓冲恒为 0；不要用它做同步判断（值随时在变）</td>
+      </tr>
+      <tr>
+        <td>容量</td>
+        <td><code>cap(ch)</code></td>
+        <td>缓冲上限</td>
+        <td>无缓冲为 0</td>
+      </tr>
+      <tr>
+        <td>单向约束</td>
+        <td><code>chan&lt;- int</code>（只发）<br><code>&lt;-chan int</code>（只收）</td>
+        <td>函数参数里限制方向，防误用</td>
+        <td>只能出现在参数/返回值位置；双向 channel 可隐式转单向，反之不行</td>
+      </tr>
+    </table>
+    <div class="callout pit">
+      <b>三类「卡死」长得不一样</b>
+      <p><code>fatal error: all goroutines are asleep - deadlock!</code> —— 所有协程都在等，运行时<b>主动报错退出</b>（比如无缓冲 channel 只发不收）。</p>
+      <p>程序<b>静默挂住</b> —— 主协程在等一个永远不会来的值，但还有别的协程活着，运行时检测不到死锁。</p>
+      <p><code>panic: send on closed channel</code> —— 向已关闭的 channel 发送。这个是<b>运行时 panic</b>，不是阻塞。</p>
+    </div>
+
+    <h3>8. Go 并发哲学</h3>
+    <p>口诀：<b>不要通过共享内存来通信，而要通过通信来共享内存</b>。</p>
+    <p>通俗解释：传统多线程（Java/C++）是多个线程抢同一个变量，靠加锁防止打架。Go 的做法是——把数据从一个协程「发」给另一个（值拷贝过去），每个协程各管各的数据，不需要锁。channel 就是这个「发」的管道。</p>
+
+    <h3>9. JS 对照</h3>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p><b>调度模型</b>：JS 单线程事件循环，<code>async/await</code> 是「协作式」排队（一个死循环全卡）；goroutine 多核真并行、抢占式——失去「反正单线程不会打架」的安全感。</p>
+      <table class="grid">
+        <tr>
+          <th></th>
+          <th>JS</th>
+          <th>Go</th>
+        </tr>
+        <tr>
+          <td>起异步任务</td>
+          <td><code>setTimeout(fn, 0)</code> / <code>Promise.resolve().then(fn)</code></td>
+          <td><code>go fn()</code></td>
+        </tr>
+        <tr>
+          <td>取结果</td>
+          <td><code>await promise</code>（注册回调，不卡线程）</td>
+          <td><code>v := &lt;-ch</code>（真的卡住等）</td>
+        </tr>
+        <tr>
+          <td>通信</td>
+          <td>Promise 链 / 回调 / 共享变量</td>
+          <td>channel（值传过去）</td>
+        </tr>
+        <tr>
+          <td>加锁</td>
+          <td>永远不需要（单线程）</td>
+          <td><code>sync.Mutex</code>（下节课）</td>
+        </tr>
+      </table>
+      <p><b>闭包捕获坑（JS 老朋友）</b>：<code>for i := ... { go func(){ fmt.Println(i) }() }</code> 在 Go 1.22 前所有协程共享循环变量
+        i（打印全是最后一个值）——和 JS 的 <code>var</code> 循环捕获坑一模一样。Go 1.22 起修成每次迭代新变量（≈ JS 的 <code>let</code>）。back
+        里的防御写法（永远正确）：<code>go func(id int){...}(i)</code> 参数传值。</p>
+      <p><b>⚠️ 指针共享不随版本修复</b>：即使 Go 1.22+ 自动修复了值捕获，下面这种<b>传指针</b>的写法<b>任何版本都踩坑</b>——所有协程拿到的是同一个循环变量的地址：
+        <code>for i := 0; i &lt; 5; i++ { go func(p *int){ fmt.Println(*p) }(&amp;i) }</code> → 大概率全打印 5。
+        老代码防御式传参 <code>go func(id int){...}(i)</code> 同时覆盖"值捕获"和"指针共享"两种坑，所以 back 里到处可见。
+      </p>
+      <p><b>易踩坑 ×2</b>：① main 不等就退出，协程白跑；② 无缓冲 channel 同一协程自发自收 =
+        死锁（<code>fatal error: all goroutines are asleep</code>）。</p>
+    </div>
+
+    <h3>10. back 真实代码：完整的三方闭环</h3>
+    <div class="callout back">
+      <b>back 真实代码（csp 项目，MQTT 消息分发）</b>
+      <p>真实工程里「生产者、管道、消费者」分散在不同文件，下面按数据流向把三方拼齐——每个变量都能对上号：</p>
+
+      <p><b>① 创建管道 + 起协程</b> —— <code>dispatch_grpc/cmd/main.go</code>：</p>
+      <pre><code>mtchal := make(chan [2]string, 10)  // 创建管道：一条 MQTT 消息 = [topic, 内容] 两个字符串
+go dis.Mqttprocess(mtchal)          // 把管道交给生产者协程
+go dis.Listener(mtchal)             // 同一个管道交给消费者协程
+
+forever := make(chan bool)
+&lt;-forever                           // 主协程挂起 → 进程常驻不退出</code></pre>
+
+      <p><b>② 生产者：MQTT 收到消息就塞进管道</b> —— <code>dispatch_grpc/mqttprocess.go:30</code>：</p>
+      <pre><code>func Mqttprocess(mqttchan chan [2]string) {   // 形参 mqttchan 就是 main 传来的 mtchal
+    opts := initOpts()
+    opts.SetDefaultPublishHandler(func(client MQTT.Client, msg MQTT.Message) {
+        mqttchan &lt;- [2]string{msg.Topic(), string(msg.Payload())}
+        //         └──────────────┬─────────────────┘
+        //         发送方在这！MQTT 每来一条消息，就打包成数组塞进管道
+    })
+    // ...连接 broker
+}</code></pre>
+
+      <p><b>③ 消费者：从管道取消息分发处理</b> —— <code>dispatch_grpc/grpcprocess.go:23-26</code>：</p>
+      <pre><code>func Listener(choke chan [2]string) {   // 形参 choke 也是 main 传来的 mtchal
+    for {
+        incoming := &lt;-choke   // 接收方在这！0 是 topic，1 是消息内容；没消息就阻塞等
+        // ...按 incoming[0]（topic）分发给对应处理函数
     }
+}</code></pre>
+
+      <p><b>为什么三个名字（mtchal/mqttchan/choke）指同一个管道</b>：main 里的 <code>mtchal</code>
+        是实参，传进两个函数后各自起了形参名——就像把同一把钥匙交给两个人，各人口袋里钥匙的名字不同，开的是同一扇门（channel 是引用语义，传参传的是同一个管道）。</p>
+      <p><b>数据流总结</b>：<code>MQTT broker → Mqttprocess 回调 → mtchal → Listener → 按 topic 分发</code>。主协程什么都不做，只靠
+        <code>&lt;-forever</code> 挂住进程——没有这行，main 跑完进程就结束了（对应铁律 1）。
+      </p>
+    </div>
+
+    <h3>11. 练习</h3>
+    <div class="callout ex">
+      <b>练习 · code/09-goroutine/</b>
+      <ol>
+        <li>起 10 个协程并发打印各自编号 + 主协程 sleep 1 秒观察（体会「不等就跑丢」+ 顺序乱）</li>
+        <li>无缓冲 channel：主协程发、子协程收，打印顺序证明「发送阻塞到有人收」</li>
+        <li>带缓冲：cap 3 的 channel 连发 5 个，观察第 4 个阻塞</li>
+        <li>生产者消费者：生产协程 close 后，消费协程 range 退出（照本课完整版手敲）</li>
+        <li>comma-ok：从已关闭 channel 读，先收 (值, true) 再收 (零值, false)</li>
+        <li>向已关闭 channel 发送，亲眼看一次 panic</li>
+      </ol>
+    </div>
+
+    <h2 id="l2">第二课 · sync 包与 select <span class="chip done">已完成</span></h2>
+    <p class="sub">ch26 下半（教程较浅，对照 back 补齐）。练习落在 code/10-channel/。</p>
+
+    <h3>1. WaitGroup：任务计数器</h3>
+    <p><b>是什么</b>：<code>sync.WaitGroup</code> 是一个<b>整数计数器</b>，配合三个方法让 main 知道"所有协程都干完了"。</p>
+    <table>
+      <tr>
+        <th>方法</th>
+        <th>作用</th>
+        <th>执行时机</th>
+      </tr>
+      <tr>
+        <td><code>wg.Add(1)</code></td>
+        <td>计数 +1："有 1 个任务要等"</td>
+        <td><b>起协程之前</b>（放协程体内是竞态）</td>
+      </tr>
+      <tr>
+        <td><code>wg.Done()</code></td>
+        <td>计数 -1："我干完了"</td>
+        <td>协程退出前（配 defer 防 panic 漏减）</td>
+      </tr>
+      <tr>
+        <td><code>wg.Wait()</code></td>
+        <td>阻塞等待：计数没归零就卡住</td>
+        <td>main 所有任务启动完之后</td>
+      </tr>
+    </table>
+    <p><b>三件套口诀</b>：Add 在前、Done 在 defer、Wait 收尾。</p>
+
+    <h3>1a. 执行时间线图解</h3>
+    <pre><code>main 协程                      协程 1          协程 2          协程 3
+─────────                      ──────          ──────          ──────
+wg.Add(1)  ←── 计数=1
+wg.Add(1)  ←── 计数=2
+wg.Add(1)  ←── 计数=3
+go func(id=1)  ──────────────→  sleep 100ms
+go func(id=2)  ──────────────→                  sleep 200ms
+go func(id=3)  ──────────────→                                  sleep 300ms
+wg.Wait()  ←── 阻塞中...
+                                协程 1 done → wg.Done() ←── 计数=2
+                                                协程 2 done → wg.Done() ←── 计数=1
+                                                                协程 3 done → wg.Done() ←── 计数=0
+wg.Wait() ←── 解除阻塞 ✓
+fmt.Println("全部干完")</code></pre>
+
+    <h3>1b. 为什么 Add 不能放协程体内</h3>
+    <pre><code>// ❌ 错误：Add 在协程体内
+for i := 1; i &lt;= 5; i++ {
+    go func(id int) {
+        wg.Add(1)        // ← main 还没 Wait，协程还没启动，计数可能还是 0
+        defer wg.Done()
+        // ...
+    }(i)
+}
+wg.Wait()                // ← main 跑到这，计数可能还是 0 → 立即返回 → main 退出 → 协程白跑
+
+// ✅ 正确：Add 在 main 里、go func 之前
+for i := 1; i &lt;= 5; i++ {
+    wg.Add(1)            // ← main 里计数先 +1
+    go func(id int) {
+        defer wg.Done()  // ← 协程体内只减
+        // ...
+    }(i)
+}
+wg.Wait()</code></pre>
+    <p><b>竞态原理</b>：协程调度由 Go 运行时决定，<code>go func()</code> 只是"把协程丢进队列"，不保证立即执行。如果 Add 在协程体内，main 可能先跑到 Wait（计数还是 0）→ Wait
+      立即返回 → main 退出 → 协程来不及干活。</p>
+
+    <h3>1c. defer 为什么配 Done</h3>
+    <pre><code>// ❌ 不用 defer：如果 doSomething() panic，Done 永远不执行
+go func() {
+    doSomething()
+    wg.Done()   // ← panic 时跳过，计数永远不归零 → Wait 永远阻塞 → 死锁
 }()
 
-&lt;-forever   // 主协程阻塞等一个永远不来的值 → 进程常驻不退出（网管服务的保命写法）</code></pre>
-    <p>smb 的 MQTT 消息处理同款思路：网络协程收消息 → channel → 工作协程处理。</p>
-  </div>
+// ✅ 用 defer：即使 panic，Done 也会在协程退出前执行
+go func() {
+    defer wg.Done()   // ← 注册在函数退出时执行，panic 也覆盖
+    doSomething()
+}()</code></pre>
+    <p>defer 的三个铁律：① LIFO 栈（后注册先执行）；② 参数立即求值；③ 覆盖 panic。配合 Done 就是保证"计数不泄漏"的工程常规。</p>
 
-  <h3>5. 练习</h3>
-  <div class="callout ex">
-    <b>练习 · code/09-goroutine/</b>
+    <h3>2. Mutex：给共享变量上锁</h3>
+    <p><b>是什么</b>：<code>sync.Mutex</code> 是一把<b>互斥锁</b>——同一时刻只允许一个协程进入临界区（操作共享变量的代码块）。</p>
+    <pre><code>var mu sync.Mutex
+mu.Lock()    // 加锁：没人持有就立即拿锁；有人持有就阻塞等
+// ... 临界区 ...
+mu.Unlock()  // 解锁：释放锁，唤醒等待的协程</code></pre>
+
+    <h3>2a. counter++ 为什么需要锁</h3>
+    <p><code>counter++</code> 不是一条指令，而是<b>三步操作</b>：</p>
     <ol>
-      <li>起 10 个协程并发打印各自编号 + 主协程 sleep 1 秒观察（体会「不等就跑丢」+ 顺序乱）</li>
-      <li>无缓冲 channel：主协程发、子协程收，打印顺序证明「发送阻塞到有人收」</li>
-      <li>带缓冲：cap 3 的 channel 连发 5 个，观察第 4 个阻塞</li>
-      <li>生产者消费者：生产协程 close 后，消费协程 range 退出（照本课完整版手敲）</li>
-      <li>comma-ok：从已关闭 channel 读，先收 (值, true) 再收 (零值, false)</li>
-      <li>向已关闭 channel 发送，亲眼看一次 panic</li>
+      <li><b>读</b>：从内存取出 counter 当前值（比如 5）</li>
+      <li><b>改</b>：CPU 寄存器里 +1（变成 6）</li>
+      <li><b>写</b>：把新值写回内存</li>
     </ol>
-  </div>
+    <p>两个协程同时执行 counter++ 时，可能出现：协程 1 读到 5 → 协程 2 读到 5 → 协程 1 写回 6 → 协程 2 写回 6。结果：两个协程各加了 1，但 counter 只增加了
+      1——<b>静默丢更新</b>。</p>
 
-  <h2 id="l2">第二课 · sync 包与 select <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">ch26 下半（教程较浅，对照 back 补齐）。练习落在 code/10-channel/。</p>
-
-  <h3>1. WaitGroup：等一群协程干完（完整版）</h3>
-  <pre><code>func main() {
-    var wg sync.WaitGroup
-    for i := 1; i &lt;= 5; i++ {
-        wg.Add(1)                    // 计数 +1（在起协程<b>之前</b> Add）
-        go func(id int) {            // 把 i 当参数传值进闭包——阶段 2 值拷贝知识复用
-            defer wg.Done()          // 干完 -1（defer 保证 panic 也减，计数不泄漏）
-            time.Sleep(time.Duration(id*100) * time.Millisecond)
-            fmt.Printf("协程 %d 完成\n", id)
-        }(i)
-    }
-    wg.Wait()                        // 阻塞到计数归零
-    fmt.Println("全部干完，main 安全退出")
-}</code></pre>
-  <p>三件套口诀：<b>Add 在前、Done 在 defer、Wait 收尾</b>。Add 放进协程体内是竞态（main 可能先 Wait 了计数还是 0）。</p>
-
-  <h3>2. Mutex：给共享变量上锁（完整版）</h3>
-  <pre><code>func main() {
+    <h3>2b. 加锁完整示例 + -race 验证</h3>
+    <pre><code>func main() {
     var (
         counter int
         mu      sync.Mutex
@@ -239,71 +555,172 @@ go func() {
         wg.Add(1)
         go func() {
             defer wg.Done()
-            mu.Lock()                // ← 注释掉这两行跑 -race，看结果小于 1000
-            counter++                // 读-改-写三步，不是原子的！
+            mu.Lock()      // 注释掉这两行跑 -race
+            counter++      // 临界区：只有一把锁的协程能进来
             mu.Unlock()
         }()
     }
     wg.Wait()
-    fmt.Println(counter)             // 加锁：恒 1000；不加锁：大概率 &lt;1000（静默丢更新）
+    fmt.Println(counter)   // 加锁：恒 1000；不加锁：大概率 &lt;1000
 }</code></pre>
-  <p>验证手段：<code>go run -race main.go</code>——竞态检测器，报 <code>WARNING: DATA RACE</code> 就是锁没加对。注意<code>go run</code> 默认不查竞态，必须显式 -race（JS 世界没有对应物——单线程根本不需要）。</p>
+    <table>
+      <tr>
+        <th>场景</th>
+        <th>结果</th>
+        <th>-race 输出</th>
+      </tr>
+      <tr>
+        <td>加 Lock/Unlock</td>
+        <td>counter = 1000（正确）</td>
+        <td>无告警</td>
+      </tr>
+      <tr>
+        <td>不加锁</td>
+        <td>counter ≈ 9xx（丢了几十个更新）</td>
+        <td><code>WARNING: DATA RACE</code> + goroutine 栈</td>
+      </tr>
+    </table>
+    <p>运行：<code>go run -race main.go</code>——竞态检测器默认关闭，必须显式 <code>-race</code> 标志。<b>JS 世界没有对应物</b>（单线程 Worker
+      不共享普通变量，天然安全）。</p>
 
-  <h3>3. select：多路复用（完整版）</h3>
-  <pre><code>func main() {
+    <h3>2c. 死锁三条件（Mutex 易踩坑）</h3>
+    <p>加了锁不一定就安全——满足以下三条就会死锁：</p>
+    <ol>
+      <li><b>互斥</b>：多个协程共享一把锁</li>
+      <li><b>持有并等待</b>：协程 A 持有锁 1，等锁 2；协程 B 持有锁 2，等锁 1</li>
+      <li><b>不可抢占 + 循环等待</b>：锁不能强制剥夺，A 和 B 互相等对方先放 → 永久卡死</li>
+    </ol>
+    <p>避免死锁的工程原则：① 嵌套加锁时<b>统一顺序</b>（永远先锁 A 再锁 B，不许反过来）；② 用 channel 替代共享变量（Go 并发哲学：「以通信共享内存，不以共享内存通信」）。</p>
+
+    <h3>3. select：多路等待</h3>
+    <p><b>是什么</b>：select 类似 switch，但每个 case 是一个 channel 操作。**谁先就绪就执行谁**，都没就绪就阻塞（有 default 就立即走 default）。</p>
+
+    <h3>3a. 三种常见用途</h3>
+    <table>
+      <tr>
+        <th>用途</th>
+        <th>写法</th>
+        <th>场景</th>
+      </tr>
+      <tr>
+        <td><b>等待多 channel</b></td>
+        <td><code>select { case v := &lt;-ch1: ... case v := &lt;-ch2: ... }</code></td>
+        <td>同时监听多个数据源</td>
+      </tr>
+      <tr>
+        <td><b>超时兜底</b></td>
+        <td><code>select { case v := &lt;-ch: ... case &lt;-time.After(1*time.Second): ... }</code></td>
+        <td>网络请求超时放弃</td>
+      </tr>
+      <tr>
+        <td><b>非阻塞检查</b></td>
+        <td><code>select { case v := &lt;-ch: ... default: ... }</code></td>
+        <td>看看有没有数据，没有就先干别的</td>
+      </tr>
+    </table>
+
+    <h3>3b. 超时兜底完整示例</h3>
+    <pre><code>func main() {
     ch := make(chan string)
     go func() {
-        time.Sleep(2 * time.Second)   // 故意慢
+        time.Sleep(2 * time.Second)   // 故意慢 2 秒
         ch &lt;- "结果来了"
     }()
 
     select {
-    case v := &lt;-ch:                   // 谁先就绪走谁
+    case v := &lt;-ch:                     // 分支 1：谁先就绪走谁
         fmt.Println("收到:", v)
-    case &lt;-time.After(1 * time.Second):   // 1 秒兜底计时器
-        fmt.Println("超时放弃")          // ← 这条先到：打印这个，main 退出
+    case &lt;-time.After(1 * time.Second): // 分支 2：1 秒计时器 channel
+        fmt.Println("超时放弃")          // ← 这条先到（2s &gt; 1s）
     }
-}</code></pre>
-  <p>select 每次随机挑一个<b>已就绪</b>的分支执行；都没就绪就阻塞（有 default 则立即走 default）。<code>time.After</code> 每次调用造一个新计时器 channel——超时控制的标配。把 sleep 改成 500ms 再跑，「收到」分支就赢了。</p>
+}
+// 输出：超时放弃</code></pre>
+    <p><code>time.After(1*time.Second)</code> 每次调用创建一个新的定时器 channel——1 秒后这个 channel 会自动塞入一个值。select 看到这个 channel
+      有值就执行超时分支。</p>
+    <p><b>改快后再跑</b>：把 Sleep 改成 <code>500 * time.Millisecond</code> → 分支 1 先就绪 → 输出 <code>收到: 结果来了</code>。</p>
+    <p><b>⚠️ 易踩坑</b>：select 每次随机挑一个<b>已就绪</b>的分支执行。如果两个分支同时就绪（比如 channel 恰好 1 秒时到），select 随机选一个——不要依赖顺序。</p>
 
-  <h3>4. JS 对照</h3>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p><b>数据竞争是 JS 不存在的概念</b>——单线程下 counter++ 永远安全（Worker 也不共享普通变量）。Go 多核并行下两个协程同时 counter++ 会互相覆盖丢更新——不是崩溃，是<b>静默算错</b>，比崩溃可怕（计数少了、统计歪了，没人报错）。原则：变量被多个协程读写 → 要么锁、要么收拢到单协程经 channel 访问。</p>
-    <p>select ≈ <code>Promise.race</code>（谁先到处理谁，time.After 分支 = 超时兜底）；WaitGroup ≈ <code>Promise.all</code>。微妙差异：Promise.race 输了的那条 Promise 还在跑（只是结果被忽略）；select 没选中的分支没副作用——配合 context 取消才能真正掐掉慢任务（阶段 7 见 smb 实战）。</p>
-  </div>
+    <h3>4. JS 对照</h3>
+    <div class="callout js">
+      <b>JS vs Go 并发对比</b>
+      <table>
+        <tr>
+          <th>概念</th>
+          <th>JS / TS</th>
+          <th>Go</th>
+        </tr>
+        <tr>
+          <td>起异步任务</td>
+          <td><code>Promise</code> / <code>async/await</code></td>
+          <td><code>go func()</code>（goroutine）</td>
+        </tr>
+        <tr>
+          <td>等一组完成</td>
+          <td><code>Promise.all([p1, p2])</code></td>
+          <td><code>sync.WaitGroup</code></td>
+        </tr>
+        <tr>
+          <td>等谁先到</td>
+          <td><code>Promise.race([p1, p2])</code></td>
+          <td><code>select { case... case... }</code></td>
+        </tr>
+        <tr>
+          <td>加锁</td>
+          <td>永远不需要（单线程无竞态）</td>
+          <td><code>sync.Mutex</code></td>
+        </tr>
+        <tr>
+          <td>竞态检测</td>
+          <td>无（Worker 不共享普通变量）</td>
+          <td><code>go run -race main.go</code></td>
+        </tr>
+        <tr>
+          <td>超时取消</td>
+          <td><code>Promise.race([p, timeout])</code>（输了的 Promise 还在跑）</td>
+          <td><code>select</code> + <code>context.WithTimeout</code>（真正掐掉慢任务）</td>
+        </tr>
+      </table>
+      <p><b>数据竞争是 Go 独有痛点</b>：JS 单线程下 counter++ 永远安全；Go 多核并行下两个协程同时 counter++ 会<b>静默丢更新</b>——不是崩溃，是算错，比崩溃可怕。原则：多协程读写同一变量
+        → 要么加锁、要么收拢到单协程经 channel 访问。</p>
+      <p><b>Promise.race vs select 微妙差异</b>：Promise.race 输了的 Promise 还在后台跑（只是结果被忽略）；select 没选中的分支没副作用——配合 context
+        取消才能真正掐掉慢任务（阶段 7 smb 实战见）。</p>
+    </div>
 
-  <h3>5. back 对照 + 练习</h3>
-  <div class="callout back">
-    <b>back 真实代码 ×2</b>
-    <p>smb 并发统计——service/liststats/concurrent.go:29，聚合多个统计源、并发拉取、超时兜底（本课三件套全用上）：</p>
-    <pre><code>ctx, cancel = context.WithTimeout(ctx, timeout)   // 超时控制（context 是 select 的实战搭子）
+    <h3>5. back 真实代码：三件套齐上阵</h3>
+    <div class="callout back">
+      <b>back 真实代码 ×2</b>
+      <p><b>smb 并发统计</b>（<code>smb_server/internal/service/liststats/concurrent.go:29</code>）——聚合多个统计源、并发拉取、超时兜底：</p>
+      <pre><code>ctx, cancel = context.WithTimeout(ctx, timeout)   // 超时控制（context 是 select 的实战搭子）
 defer cancel()
 var wg sync.WaitGroup
 for _, fn := range fns {
-    wg.Add(1)
+    wg.Add(1)                                        // ← WaitGroup 三件套
     go func(f func(context.Context)) {
-        defer wg.Done()
+        defer wg.Done()                              // ← defer 防计数泄漏
         f(ctx)                                       // 每个统计源并发跑
     }(fn)
 }
 wg.Wait()                                            // 全部回来（或超时）再聚合</code></pre>
-    <p>net_scan 的 SSH 客户端（ssh_client/ssh.go:401）用 select 做命令执行超时；remotessh、scheduler 的可取消任务靠 channel + select + context 组合——「select 管『谁先到』，context 管『喊停』」。</p>
-  </div>
-  <div class="callout ex">
-    <b>练习 · code/10-channel/</b>
-    <ol>
-      <li>用 WaitGroup 重写练习 1 的 10 协程等待（对比 sleep 土办法）</li>
-      <li>竞态实验：1000 个协程不加锁 counter++，跑 -race 看 DATA RACE + 结果小于 1000；加 Mutex 修复</li>
-      <li>select 超时：channel 慢发送 + time.After(1s) 分支，观察超时兜底；改快后再看正常分支</li>
-      <li>闭包坑：go func(){打印 i}() 不传参直接捕获，多跑几次看输出（Go 1.27 已修复为类 let 行为，但 back 老代码防御式传参随处可见）</li>
-      <li>思考题：为什么 counter++ 不是原子的？（提示：读-改-写三步）</li>
-    </ol>
-    <p>完成 = 阶段 4 结业。</p>
-  </div>
+      <p><b>net_scan SSH 超时</b>（<code>ssh_client/ssh.go:401</code>）用 select 做命令执行超时；remotessh、scheduler 的可取消任务靠
+        <b>channel + select + context</b> 组合——「select 管『谁先到』，context 管『喊停』」。
+      </p>
+    </div>
 
-  <div class="pager"><a href="stage-3.html">← 阶段 3 · 方法接口与错误处理</a><a href="stage-5.html">阶段 5 · 工程化 →</a></div>
-  <footer class="colophon">进度源文档：<code>go/学习进度.md</code></footer>
-</main>
+    <div class="callout ex">
+      <b>练习 · code/10-channel/</b>
+      <ol>
+        <li>用 WaitGroup 重写第一课的 10 协程等待（对比 sleep 土办法，三件套口诀）</li>
+        <li>竞态实验：1000 个协程不加锁 counter++，跑 <code>-race</code> 看 DATA RACE + 结果小于 1000；加 Mutex 修复</li>
+        <li>select 超时：channel 慢发送（2s）+ time.After(1s) 分支，观察超时兜底；改快（500ms）再看正常分支</li>
+        <li>闭包坑：有坑版 go func(){打印 i}() + 修复版传参 + Go 版本差异验证 + 指针共享 &amp;i 永远有坑</li>
+        <li>思考题：为什么 counter++ 不是原子的？（读-改-写三步拆解）</li>
+      </ol>
+      <p>完成 = 阶段 4 结业。</p>
+    </div>
+
+    <div class="pager"><a href="stage-3.html">← 阶段 3 · 方法接口与错误处理</a><a href="stage-5.html">阶段 5 · 工程化 →</a></div>
+    <footer class="colophon">进度源文档：<code>go/学习进度.md</code></footer>
+  </main>
 </body>
+
 </html>

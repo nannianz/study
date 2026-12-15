@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>设备管理 · Gin CRUD</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei", sans-serif;
+            background: #f4f5f9;
+            color: #1f2333;
+            padding: 32px 16px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app {
+            max-width: 980px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 14px;
+            box-shadow: 0 4px 24px rgba(23, 26, 48, .08);
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            align-items: baseline;
+            gap: 12px;
+            padding: 24px 28px 18px;
+            border-bottom: 1px solid #eef0f5;
+        }
+
+        header h1 {
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: .3px;
+        }
+
+        header .stat {
+            font-size: 13px;
+            color: #8a90a6;
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 18px 28px;
+            border-bottom: 1px solid #eef0f5;
+            background: #fbfbfe;
+        }
+
+        .toolbar input[type=search],
+        .toolbar select {
+            height: 36px;
+            padding: 0 12px;
+            border: 1px solid #dcdfe8;
+            border-radius: 8px;
+            font-size: 14px;
+            background: #fff;
+            outline: none;
+            transition: border-color .15s;
+        }
+
+        .toolbar input[type=search] {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .toolbar input[type=search]:focus,
+        .toolbar select:focus {
+            border-color: #6366f1;
+        }
+
+        button {
+            height: 36px;
+            padding: 0 16px;
+            border: 1px solid transparent;
+            border-radius: 8px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background .15s, opacity .15s;
+            font-family: inherit;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        button.primary {
+            background: #4f46e5;
+            color: #fff;
+        }
+
+        button.primary:hover:not(:disabled) {
+            background: #4338ca;
+        }
+
+        button.danger {
+            background: #fee2e2;
+            color: #b91c1c;
+        }
+
+        button.danger:hover:not(:disabled) {
+            background: #fecaca;
+        }
+
+        button.ghost {
+            background: #fff;
+            border-color: #dcdfe8;
+            color: #4b5169;
+        }
+
+        button.ghost:hover:not(:disabled) {
+            background: #f3f4f9;
+        }
+
+        button.mini {
+            height: 28px;
+            padding: 0 10px;
+            font-size: 13px;
+            border-radius: 6px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        th {
+            font-weight: 500;
+            font-size: 13px;
+            color: #8a90a6;
+            background: #fbfbfe;
+            border-bottom: 1px solid #eef0f5;
+            white-space: nowrap;
+        }
+
+        td {
+            border-bottom: 1px solid #f2f3f8;
+            color: #333a52;
+        }
+
+        tbody tr:hover {
+            background: #fafbff;
+        }
+
+        tbody tr.checked {
+            background: #eef2ff;
+        }
+
+        .col-check {
+            width: 44px;
+        }
+
+        .col-id {
+            width: 70px;
+            color: #8a90a6;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .col-price {
+            width: 110px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .col-time {
+            width: 180px;
+            color: #8a90a6;
+            font-size: 13px;
+        }
+
+        .col-act {
+            width: 140px;
+        }
+
+        .acts {
+            display: flex;
+            gap: 8px;
+        }
+
+        .empty,
+        .loading {
+            padding: 56px 0;
+            text-align: center;
+            color: #9aa0b5;
+            font-size: 14px;
+        }
+
+        .pager {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 28px;
+            font-size: 13px;
+            color: #6b7192;
+        }
+
+        .pager .spacer {
+            flex: 1;
+        }
+
+        .mask {
+            position: fixed;
+            inset: 0;
+            background: rgba(24, 27, 48, .45);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 50;
+        }
+
+        .mask.show {
+            display: flex;
+        }
+
+        .dialog {
+            width: 100%;
+            max-width: 400px;
+            background: #fff;
+            border-radius: 14px;
+            padding: 26px;
+            box-shadow: 0 20px 60px rgba(20, 22, 45, .25);
+        }
+
+        .dialog h2 {
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .field {
+            margin-bottom: 16px;
+        }
+
+        .field label {
+            display: block;
+            font-size: 13px;
+            color: #6b7192;
+            margin-bottom: 6px;
+        }
+
+        .field input {
+            width: 100%;
+            height: 38px;
+            padding: 0 12px;
+            border: 1px solid #dcdfe8;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            font-family: inherit;
+        }
+
+        .field input:focus {
+            border-color: #6366f1;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        #toast {
+            position: fixed;
+            top: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 100;
+        }
+
+        .toast-item {
+            padding: 11px 18px;
+            border-radius: 9px;
+            font-size: 14px;
+            color: #fff;
+            background: #1f2333;
+            box-shadow: 0 6px 20px rgba(20, 22, 45, .2);
+            animation: slideIn .2s ease;
+            max-width: 340px;
+        }
+
+        .toast-item.ok {
+            background: #059669;
+        }
+
+        .toast-item.err {
+            background: #dc2626;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(16px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app">
+        <header>
+            <h1>设备管理</h1>
+            <span class="stat" id="stat">—</span>
+        </header>
+
+        <div class="toolbar">
+            <input type="search" id="q" placeholder="搜索设备名，如 AP">
+            <select id="size">
+                <option value="5">每页 5 条</option>
+                <option value="10" selected>每页 10 条</option>
+                <option value="20">每页 20 条</option>
+            </select>
+            <button class="primary" id="btnAdd">+ 新增设备</button>
+            <button class="danger" id="btnBatchDel" disabled>删除选中</button>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th class="col-check"><input type="checkbox" id="checkAll" title="全选本页"></th>
+                    <th class="col-id">ID</th>
+                    <th>名称</th>
+                    <th class="col-price">价格</th>
+                    <th class="col-time">创建时间</th>
+                    <th class="col-act">操作</th>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+
+        <div class="pager">
+            <span id="pageInfo">—</span>
+            <span class="spacer"></span>
+            <button class="ghost mini" id="prev">上一页</button>
+            <button class="ghost mini" id="next">下一页</button>
+        </div>
+    </div>
+
+    <div class="mask" id="mask">
+        <div class="dialog">
+            <h2 id="dialogTitle">新增设备</h2>
+            <div class="field">
+                <label>设备名称</label>
+                <input id="fName" maxlength="64" placeholder="如 AP1">
+            </div>
+            <div class="field">
+                <label>价格（元）</label>
+                <input id="fPrice" type="number" min="0" step="1" value="0">
+            </div>
+            <div class="dialog-actions">
+                <button class="ghost" id="btnCancel">取消</button>
+                <button class="primary" id="btnSave">保存</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast"></div>
+
+    <script>
+        const state = {
+            q: '',
+            page: 1,
+            size: 10,
+            total: 0,
+            list: [],
+            selected: new Set(),
+            editing: null,
+        };
+
+        const $ = (id) => document.getElementById(id);
+        const tbody = $('tbody');
+
+        function esc(s) {
+            return String(s == null ? '' : s).replace(/[&<>"']/g, c => (
+                { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]
+            ));
+        }
+
+        function fmtTime(ms) {
+            if (!ms) return '—';
+            const d = new Date(Number(ms));
+            const p = (n) => String(n).padStart(2, '0');
+            return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+        }
+
+        function toast(msg, type = 'ok') {
+            const el = document.createElement('div');
+            el.className = 'toast-item ' + type;
+            el.textContent = msg;
+            $('toast').appendChild(el);
+            setTimeout(() => el.remove(), 2600);
+        }
+
+        async function api(path, options = {}) {
+            const res = await fetch(path, {
+                headers: { 'Content-Type': 'application/json' },
+                ...options,
+            });
+            let body = null;
+            try { body = await res.json(); } catch (_) { }
+
+            if (!res.ok || (body && body.code !== 0)) {
+                throw new Error((body && body.message) || `请求失败 (${res.status})`);
+            }
+            return body ? body.data : null;
+        }
+
+        function render() {
+            if (!state.list.length) {
+                tbody.innerHTML = '<tr><td colspan="6" class="empty">暂无数据</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = state.list.map(d => {
+                const checked = state.selected.has(d.id);
+                return `
+          <tr class="${checked ? 'checked' : ''}" data-id="${d.id}">
+            <td class="col-check">
+              <input type="checkbox" class="row-check" data-id="${d.id}" ${checked ? 'checked' : ''}>
+            </td>
+            <td class="col-id">${d.id}</td>
+            <td>${esc(d.name)}</td>
+            <td class="col-price">¥${d.price}</td>
+            <td class="col-time">${fmtTime(d.created_at)}</td>
+            <td class="col-act">
+              <div class="acts">
+                <button class="ghost mini btn-edit" data-id="${d.id}">编辑</button>
+                <button class="danger mini btn-del" data-id="${d.id}">删除</button>
+              </div>
+            </td>
+          </tr>`;
+            }).join('');
+        }
+
+        function renderPager() {
+            const pages = Math.max(1, Math.ceil(state.total / state.size));
+            $('pageInfo').textContent = `第 ${state.page} / ${pages} 页 · 共 ${state.total} 条`;
+            $('prev').disabled = state.page <= 1;
+            $('next').disabled = state.page >= pages;
+            $('stat').textContent = `共 ${state.total} 台设备`;
+        }
+
+        function syncBatchBtn() {
+            const btn = $('btnBatchDel');
+            btn.disabled = state.selected.size === 0;
+            btn.textContent = state.selected.size
+                ? `删除选中 (${state.selected.size})`
+                : '删除选中';
+        }
+
+        function syncCheckAll() {
+            const boxes = [...document.querySelectorAll('.row-check')];
+            const allChecked = boxes.length > 0 && boxes.every(b => b.checked);
+            $('checkAll').checked = allChecked;
+            $('checkAll').indeterminate = !allChecked && boxes.some(b => b.checked);
+        }
+
+        async function load() {
+            tbody.innerHTML = '<tr><td colspan="6" class="loading">加载中…</td></tr>';
+            try {
+                const data = await api(
+                    `/api/devices?q=${encodeURIComponent(state.q)}&page=${state.page}&size=${state.size}`
+                );
+                state.list = data.list || [];
+                state.total = data.total || 0;
+
+                const ids = new Set(state.list.map(d => d.id));
+                state.selected = new Set([...state.selected].filter(id => ids.has(id)));
+
+                render();
+                renderPager();
+                syncBatchBtn();
+                syncCheckAll();
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty">加载失败：${esc(e.message)}</td></tr>`;
+                toast(e.message, 'err');
+            }
+        }
+
+        function openDialog(device) {
+            state.editing = device || null;
+            $('dialogTitle').textContent = device ? '编辑设备' : '新增设备';
+            $('fName').value = device ? device.name : '';
+            $('fPrice').value = device ? device.price : 0;
+            $('mask').classList.add('show');
+            $('fName').focus();
+        }
+
+        function closeDialog() {
+            $('mask').classList.remove('show');
+            state.editing = null;
+        }
+
+        async function save() {
+            const name = $('fName').value.trim();
+            const price = Number($('fPrice').value || 0);
+
+            if (!name) { toast('设备名不能为空', 'err'); return; }
+            if (!Number.isInteger(price) || price < 0) { toast('价格必须是非负整数', 'err'); return; }
+
+            const btn = $('btnSave');
+            btn.disabled = true;
+            try {
+                if (state.editing) {
+                    await api(`/api/devices/${state.editing.id}`, {
+                        method: 'PATCH',
+                        body: JSON.stringify({ name, price }),
+                    });
+                    toast('已更新');
+                } else {
+                    await api('/api/devices', {
+                        method: 'POST',
+                        body: JSON.stringify({ name, price }),
+                    });
+                    toast('已新增');
+                }
+                closeDialog();
+                await load();
+            } catch (e) {
+                toast(e.message, 'err');
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function deleteOne(id, name) {
+            if (!confirm(`确定删除「${name}」？`)) return;
+            try {
+                await api(`/api/devices/${id}`, { method: 'DELETE' });
+                state.selected.delete(id);
+                toast('已删除');
+                await reloadAfterDelete();
+            } catch (e) {
+                toast(e.message, 'err');
+            }
+        }
+
+        async function deleteSelected() {
+            const ids = [...state.selected];
+            if (!ids.length) return;
+            if (!confirm(`确定删除选中的 ${ids.length} 台设备？`)) return;
+            try {
+                const data = await api('/api/devices/batch-delete', {
+                    method: 'POST',
+                    body: JSON.stringify({ ids }),
+                });
+                state.selected.clear();
+                toast(`已删除 ${data.deleted} 台`);
+                await reloadAfterDelete();
+            } catch (e) {
+                toast(e.message, 'err');
+            }
+        }
+
+        async function reloadAfterDelete() {
+            const pages = Math.max(1, Math.ceil((state.total - 1) / state.size));
+            if (state.page > pages) state.page = pages;
+            await load();
+        }
+
+        let searchTimer = null;
+        $('q').addEventListener('input', (e) => {
+            clearTimeout(searchTimer);
+            searchTimer = setTimeout(() => {
+                state.q = e.target.value.trim();
+                state.page = 1;
+                state.selected.clear();
+                load();
+            }, 300);
+        });
+
+        $('size').addEventListener('change', (e) => {
+            state.size = Number(e.target.value);
+            state.page = 1;
+            state.selected.clear();
+            load();
+        });
+
+        $('btnAdd').addEventListener('click', () => openDialog(null));
+        $('btnCancel').addEventListener('click', closeDialog);
+        $('btnSave').addEventListener('click', save);
+        $('btnBatchDel').addEventListener('click', deleteSelected);
+
+        $('mask').addEventListener('click', (e) => {
+            if (e.target === $('mask')) closeDialog();
+        });
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeDialog();
+            if (e.key === 'Enter' && $('mask').classList.contains('show')) save();
+        });
+
+        $('prev').addEventListener('click', () => {
+            if (state.page > 1) { state.page--; load(); }
+        });
+        $('next').addEventListener('click', () => {
+            state.page++;
+            load();
+        });
+
+        $('checkAll').addEventListener('change', (e) => {
+            const on = e.target.checked;
+            document.querySelectorAll('.row-check').forEach(box => {
+                const id = Number(box.dataset.id);
+                box.checked = on;
+                if (on) state.selected.add(id); else state.selected.delete(id);
+                box.closest('tr').classList.toggle('checked', on);
+            });
+            syncBatchBtn();
+        });
+
+        tbody.addEventListener('click', (e) => {
+            const editBtn = e.target.closest('.btn-edit');
+            if (editBtn) {
+                const id = Number(editBtn.dataset.id);
+                const d = state.list.find(x => x.id === id);
+                if (d) openDialog(d);
+                return;
+            }
+
+            const delBtn = e.target.closest('.btn-del');
+            if (delBtn) {
+                const id = Number(delBtn.dataset.id);
+                const d = state.list.find(x => x.id === id);
+                deleteOne(id, d ? d.name : id);
+            }
+        });
+
+        tbody.addEventListener('change', (e) => {
+            if (!e.target.classList.contains('row-check')) return;
+            const id = Number(e.target.dataset.id);
+            if (e.target.checked) state.selected.add(id);
+            else state.selected.delete(id);
+            e.target.closest('tr').classList.toggle('checked', e.target.checked);
+            syncBatchBtn();
+            syncCheckAll();
+        });
+
+        load();
+    </script>
+</body>
+
+<!-- ===== 验收评价（2026-12-15）=====
+【定位】单文件前端。零依赖，CSS/JS 全内联，由 Go 的 StaticFile 直接托管。
+
+【覆盖度】表格 + 增删改查 + 批量删除 + 分页 + 搜索，全部对接 6 个接口。
+
+【亮点】
+- esc() 对名称做 HTML 转义，防 XSS（很多教程会漏）
+- 搜索 300ms 防抖，避免每次按键都发请求
+- checkAll 用 indeterminate 表达「部分选中」，原生三态
+- 删除后自动回退页码，不会停在空白页
+- api() 同时判 HTTP 状态码和业务 code，两层错误都拦住
+- 选中集合在翻页/搜索时自动清空，不会误删看不见的行
+
+【待改进】
+1. reloadAfterDelete 里 (state.total - 1) 只适用于单条删除
+   批量删 N 条时 total 该减 N，否则页码回退不足，可能停在一个空页
+   改法：load() 拿到新 total 后再算 pages
+2. 前端校验与后端 binding 规则重复（如 price >= 0），可以只保留后端校验
+3. 没有加载态骨架屏，只靠 tbody 里的一行「加载中…」
+===== 验收评价结束 ===== -->
+</html>

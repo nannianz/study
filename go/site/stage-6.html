@@ -1,122 +1,158 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>阶段 6 · Web 后台实战 — Go 从零学习</title>
-<link rel="stylesheet" href="assets/style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>阶段 6 · Web 后台实战 — Go 从零学习</title>
+  <link rel="stylesheet" href="assets/style.css">
 </head>
+
 <body>
-<nav class="sidebar">
-  <a class="brand" href="index.html">Go 从零学习<span>JS 背景 → 满足后台开发要求</span></a>
-  <ol class="nav">
-    <li><a href="index.html">总览 · 学习计划</a></li>
-    <li><details>
-      <summary><a href="stage-0.html">阶段 0 · 环境搭建</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-0.html#checklist">章节清单</a></li>
-        <li><a href="stage-0.html#trouble">排障实录</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-1.html#checklist">章节清单</a></li>
-        <li><a href="stage-1.html#l1">第一课 · 变量与类型</a></li>
-        <li><a href="stage-1.html#l2">第二课 · 常量与运算符</a></li>
-        <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
-      <ul class="sub">
-        <li><a href="stage-2.html#checklist">章节清单</a></li>
-        <li><a href="stage-2.html#l1">第一课 · 数组与切片</a></li>
-        <li><a href="stage-2.html#l2">第二课 · map 与 range</a></li>
-        <li><a href="stage-2.html#l3">第三课 · 结构体</a></li>
-        <li><a href="stage-2.html#l4">第四课 · 指针与转换</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st doing">进行中</em></summary>
-      <ul class="sub">
-        <li><a href="stage-3.html#checklist">章节清单</a></li>
-        <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
-        <li><a href="stage-3.html#l2">第二课 · 接口与断言</a></li>
-        <li><a href="stage-3.html#l3">第三课 · 错误处理</a></li>
-        <li><a href="stage-3.html#l4">第四课 · 泛型·递归·正则</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-4.html">阶段 4 · 并发</a></summary>
-      <ul class="sub">
-        <li><a href="stage-4.html#checklist">章节清单</a></li>
-        <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
-        <li><a href="stage-4.html#l2">第二课 · sync 与 select</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-5.html">阶段 5 · 工程化</a></summary>
-      <ul class="sub">
-        <li><a href="stage-5.html#checklist">章节清单</a></li>
-        <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
-        <li><a href="stage-5.html#l2">第二课 · 单元测试</a></li>
-      </ul>
-    </details></li>
-    <li><details open>
-      <summary><a class="active" href="stage-6.html">阶段 6 · Web 后台实战</a></summary>
-      <ul class="sub">
-        <li><a href="stage-6.html#checklist">章节清单</a></li>
-        <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
-        <li><a href="stage-6.html#l2">第二课 · gin 框架</a></li>
-        <li><a href="stage-6.html#l3">第三课 · gorm ORM</a></li>
-        <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
-      </ul>
-    </details></li>
-    <li><details>
-      <summary><a href="stage-7.html">阶段 7 · 精读 smb</a></summary>
-      <ul class="sub">
-        <li><a href="stage-7.html#checklist">章节清单</a></li>
-        <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
-        <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
-        <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
-        <li><a href="stage-7.html#l4">第四课 · 毕业精读</a></li>
-      </ul>
-    </details></li>
-  </ol>
-</nav>
-<main>
-  <h1>阶段 6 · Web 后台实战</h1>
-  <p class="sub">超出 runoob，直接面向开发要求。目标：写出完整 CRUD 服务，打通「请求 → 分层 → 数据库 → 响应」全链路。<span class="chip todo">未开始</span></p>
+  <nav class="sidebar">
+    <a class="brand" href="index.html">Go 从零学习<span>JS 背景 → 满足后台开发要求</span></a>
+    <ol class="nav">
+      <li><a href="index.html">总览 · 学习计划</a></li>
+      <li>
+        <details>
+          <summary><a href="stage-0.html">阶段 0 · 环境搭建</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-0.html#checklist">章节清单</a></li>
+            <li><a href="stage-0.html#trouble">排障实录</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-1.html">阶段 1 · 语法基础</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-1.html#checklist">章节清单</a></li>
+            <li><a href="stage-1.html#l1">第一课 · 变量与类型</a></li>
+            <li><a href="stage-1.html#l2">第二课 · 常量与运算符</a></li>
+            <li><a href="stage-1.html#supp">补充 · 条件循环函数</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-2.html">阶段 2 · 核心数据结构</a><em class="st done">完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-2.html#checklist">章节清单</a></li>
+            <li><a href="stage-2.html#l1">第一课 · 数组与切片</a></li>
+            <li><a href="stage-2.html#l2">第二课 · map 与 range</a></li>
+            <li><a href="stage-2.html#l3">第三课 · 结构体</a></li>
+            <li><a href="stage-2.html#l4">第四课 · 指针与转换</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-3.html#checklist">章节清单</a></li>
+            <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
+            <li><a href="stage-3.html#l2">第二课 · 接口与断言</a></li>
+            <li><a href="stage-3.html#l3">第三课 · 错误处理</a></li>
+            <li><a href="stage-3.html#l4">第四课 · 泛型·递归·正则</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-4.html">阶段 4 · 并发</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-4.html#checklist">章节清单</a></li>
+            <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
+            <li><a href="stage-4.html#l2">第二课 · sync 与 select</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-5.html">阶段 5 · 工程化</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-5.html#checklist">章节清单</a></li>
+            <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
+            <li><a href="stage-5.html#l2">第二课 · 单元测试</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a><em class="st done">已完成</em></summary>
+          <ul class="sub">
+            <li><a href="stage-6.html#checklist">章节清单</a></li>
+            <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
+            <li><a href="stage-6.html#l2">第二课 · gin 框架</a></li>
+            <li><a href="stage-6.html#l3">第三课 · gorm ORM</a></li>
+            <li><a href="stage-6.html#l4">第四课 · 分层与毕业作品</a></li>
+          </ul>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
+          <ul class="sub">
+            <li><a href="stage-7.html#checklist">章节清单</a></li>
+            <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
+            <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
+            <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
+            <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
+            <li><a href="stage-7.html#l4">第四课 · 毕业精读</a></li>
+          </ul>
+        </details>
+      </li>
+    </ol>
+  </nav>
+  <main>
+    <h1>阶段 6 · Web 后台实战</h1>
+    <p class="sub">超出 runoob，直接面向开发要求。目标：写出完整 CRUD 服务，打通「请求 → 分层 → 数据库 → 响应」全链路。<span class="chip done">已完成 · 2026-12-15 结业</span></p>
 
-  <h2 id="checklist">checklist</h2>
-  <ul class="tasks">
-    <li class="todo">net/http 标准库：自己裸写一个最小 HTTP 服务（理解 gin 帮你省了什么）</li>
-    <li class="todo">gin 入门：路由、路径参数 <code>g.Param</code>、查询参数 <code>g.Query</code>、<code>BindJSON</code>、<code>c.JSON</code>、中间件、<code>gin.H</code></li>
-    <li class="todo">gorm 入门：模型定义、AutoMigrate、Create/Find/Update/Delete</li>
-    <li class="todo">分层架构：cmd → api(路由注册) → controller → service → repo → entity（对齐 back 的目录组织）</li>
-    <li class="todo">终极练习：仿 net_scan 写 <code>code/16-gin-crud/</code>——Device 管理迷你服务（列表/创建/删除 + 模糊查询）</li>
-  </ul>
+    <h2 id="checklist">checklist</h2>
+    <ul class="tasks">
+      <li class="done">net/http 标准库：自己裸写一个最小 HTTP 服务（理解 gin 帮你省了什么）<span class="note">2026-11-10 验收：13-gin 裸写 GET/POST/405 三路 + 201 回显 + 两终端实测；遗留 log.Fatal / 负例 / 并发加锁</span></li>
+      <li class="done">gin 入门：路由、路径参数 <code>g.Param</code>、查询参数
+        <code>g.Query</code>、<code>BindJSON</code>、<code>c.JSON</code>、中间件、<code>gin.H</code><span class="note">2026-12-01 验收：13-gin/gin-server 四层路由（GET/:id/POST/PUT）+ q 过滤 + 耗时&token 中间件 + BindJSON 负例返回详细错误；遗留 r.Run 返回值 / 404 兜底 / 并发锁</span></li>
+      <li class="done">gorm 入门：模型定义、AutoMigrate、Create/Find/Update/Delete<span class="note">2026-12-14 验收：code/14-gorm 六项全过（含唯一索引冲突 + ErrRecordNotFound）</span></li>
+      <li class="done">分层架构：cmd → api(路由注册) → controller → service → repo → entity（对齐 back 的目录组织）<span class="note">2026-12-15 验收：storage.go 零 gin 依赖，分层红线达标</span></li>
+      <li class="done">终极练习：仿 net_scan 写 <code>code/15-gin-crud/</code>——Device 管理迷你服务（列表/创建/删除 + 模糊查询）<span class="note">2026-12-15 验收：三文件分层 + 6 接口 + 单文件前端，go build/vet 通过</span></li>
+    </ul>
 
-  <h2>JS 对照重点</h2>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>gin ≈ Express/Koa：RouterGroup ≈ Router 挂载、中间件洋葱模型 vs gin 的 Next 链、<code>c.JSON</code> ≈ <code>res.json</code>。</p>
-    <p>BindJSON ≈ body-parser + 手动校验；DTO struct 的 tag 就是校验规则位置。</p>
-    <p>gorm ≈ Sequelize/TypeORM：模型定义、关联、迁移。</p>
-  </div>
+    <h2>JS 对照重点</h2>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>gin ≈ Express/Koa：RouterGroup ≈ Router 挂载、中间件洋葱模型 vs gin 的 Next 链、<code>c.JSON</code> ≈ <code>res.json</code>。
+      </p>
+      <p>BindJSON ≈ body-parser + 手动校验；DTO struct 的 tag 就是校验规则位置。</p>
+      <p>gorm ≈ Sequelize/TypeORM：模型定义、关联、迁移。</p>
+    </div>
 
-  <h2>back 对照（全链路精读）</h2>
-  <div class="callout back">
-    <b>back 真实代码</b>
-    <p><b>net_scan</b>：<code>backend/cmd/server/main.go</code>（入口）→ <code>internal/api/handlers.go</code>（路由+handler）→ <code>internal/storage/db.go</code>（模型）——一条请求的完整一生。</p>
-    <p><b>smb</b>：<code>smb_server/api/restserver.go</code>（路由注册）→ <code>internal/controller/sitecontroller.go</code>（controller）→ <code>internal/service/siteservice.go</code>（service）→ <code>internal/model/entity/site.go</code>（entity）——对照自己写的分层找差异。</p>
-  </div>
+    <h2>back 对照（全链路精读）</h2>
+    <div class="callout back">
+      <b>back 真实代码</b>
+      <p><b>net_scan</b>：<code>backend/cmd/server/main.go</code>（入口）→ <code>internal/api/handlers.go</code>（路由+handler）→
+        <code>internal/storage/db.go</code>（模型）——一条请求的完整一生。</p>
+      <p><b>smb</b>：<code>smb_server/api/restserver.go</code>（路由注册）→
+        <code>internal/controller/sitecontroller.go</code>（controller）→
+        <code>internal/service/siteservice.go</code>（service）→
+        <code>internal/model/entity/site.go</code>（entity）——对照自己写的分层找差异。</p>
+    </div>
 
-  <h2 id="l1">第一课 · net/http 裸写 <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">实战热身：不用框架写一个 HTTP 服务，知道 gin 帮你省了什么。练习并入 code/13-gin/。</p>
+    <h2 id="l1">第一课 · net/http 裸写 <span class="chip done">已验收 · 2026-11-10</span></h2>
+    <p class="sub">实战热身：不用框架写一个 HTTP 服务，知道 gin 帮你省了什么。练习并入 code/13-gin/。</p>
+    <div class="callout ex">
+      <b>新手先读这段（30 秒版）</b>
+      <ul>
+        <li><code>w</code> = <b>笔</b>：写响应。顺序固定 <b>头 → 状态码 → 内容</b>，顺序乱了不报错但静默失效。</li>
+        <li><code>r</code> = <b>信封</b>：读请求（方法 / 路径 / 参数 / body）。body 是流，<b>只能读一次</b>，用完 Close。</li>
+        <li><code>http.HandleFunc</code> = <b>门口贴纸条</b>：哪个地址交给哪个函数处理。</li>
+        <li><code>json.NewEncoder(w).Encode(x)</code> = 把 x 变成 JSON 塞进回信（自动补 200 状态码）。</li>
+        <li><code>Query().Get("q")</code> = 拿一个参数；<code>Query()["tags"]</code> = 拿全部（切片）。</li>
+      </ul>
+      <p>最小闭环：<b>请求进来 → 纸条找到函数 → 用 r 读参数 → 用 w 写 JSON 回去</b>。下面的细节都只是这四步的展开。</p>
+    </div>
 
-  <pre><code>package main
+    <pre><code>package main
 
 import (
     "encoding/json"
@@ -143,33 +179,191 @@ func main() {
                 return
             }
             devices = append(devices, d)             // 阶段 2 append 知识实战
-            w.WriteHeader(http.StatusCreated)
+            w.Header().Set("Content-Type", "application/json")   // ① 先设头：回显的 body 是 JSON
+            w.WriteHeader(http.StatusCreated)        // ② 再写 201（Encode 会隐式写 200，必须先写）
+            json.NewEncoder(w).Encode(d)             // ③ 回显刚创建的设备
         default:
             http.Error(w, "method not allowed", http.StatusMethodNotAllowed)
         }
     })
     http.ListenAndServe(":8080", nil)   // :8080 监听；nil = 用默认路由表
 }</code></pre>
-  <pre><code># 起服务后自己开另一个终端验证（环境命令自己敲）：
-curl http://localhost:8080/api/devices
-curl -X POST http://localhost:8080/api/devices -d "{\"name\":\"AP3\",\"price\":50}"
-curl http://localhost:8080/api/devices     # 第三条出现了</code></pre>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>≈ node 原生 http.createServer + 手动路由——没框架时 Node 也这么苦。痛点同步显现：路由参数要手切 URL、中间件要手串、没有统一 JSON 响应。这些痛点就是 gin 存在的意义，下节课逐一对照。</p>
-  </div>
-  <div class="callout back">
-    <b>back 对照 · 一切框架的地基</b>
-    <p>标准库的 <code>http.Handler</code> 接口只有 <code>ServeHTTP(w, r)</code> 一个方法——gin 的整个 engine 实现的就是它（阶段 3 接口的终极实战：gin 不是取代 net/http，是实现它的 Handler）。<code>http.HandlerFunc</code> 更妙：<code>func(w, r)</code> 类型的函数自动实现 Handler 接口——函数是一等公民 + 隐式接口的组合拳，你传的所有匿名 handler 都靠它。</p>
-  </div>
+    <h3>▶ 怎么跑起来：必须开两个终端</h3>
+    <p>新手最容易卡在这里：<b><code>go run .</code> 是阻塞的</b>——敲完回车，这个终端就被服务占住了，光标停在那不动，没法再敲下一条命令。所以验证请求要另开一个窗口。</p>
+    <table class="tbl">
+      <tr><th>窗口</th><th>作用</th><th>敲什么</th></tr>
+      <tr><td><b>终端 A</b></td><td>起服务，一直占着</td><td><code>cd f:\MY\study\go\code\13-gin</code><br><code>go run .</code></td></tr>
+      <tr><td><b>终端 B</b></td><td>发请求（新开一个 PowerShell 窗口，在哪都行）</td><td><code>curl.exe http://localhost:8080/api/devices</code></td></tr>
+    </table>
+    <p><b>怎么判断启动成功？</b>终端 A 敲完 <code>go run .</code> 后，光标停住、不返回提示符，也没有任何输出——这就是成功状态（<code>ListenAndServe</code> 本身不打印东西）。<b>别关这个窗口。</b></p>
+    <pre><code># 以下全部在【终端 B】敲，依次看结果：
 
-  <h2 id="l2">第二课 · gin 框架 <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">练习落在 code/13-gin/。net_scan/smb 的骨架。</p>
+curl.exe http://localhost:8080/api/devices
+# → [{"name":"AP1","price":1000},{"name":"AP2","price":2000}]
 
-  <h3>1. 路由与参数（完整可跑版）</h3>
-  <pre><code>package main
+curl.exe -X POST http://localhost:8080/api/devices -H "Content-Type: application/json" -d '{\"name\":\"AP3\",\"price\":50}'
+# → {"name":"AP3","price":50}        状态 201
+
+curl.exe http://localhost:8080/api/devices
+# → 变成三条，AP3 也在里面了
+
+curl.exe -X POST http://localhost:8080/api/devices -d 'not-json'
+# → bad json                          状态 400
+
+curl.exe -X PUT http://localhost:8080/api/devices
+# → method not allowed                状态 405</code></pre>
+    <p><b>用完怎么停？</b>回终端 A 按 <code>Ctrl + C</code>。</p>
+    <div class="callout pit">
+      <b>连不上时按这三条排查</b>
+      <p><b>1. <code>Failed to connect ... port 8080</code></b> → 服务根本没启动。回终端 A 看有没有跑 <code>go run .</code>，有没有报错。</p>
+      <p><b>2. 在同一个窗口里敲 curl</b> → 终端 A 已经被 <code>go run .</code> 占住了，敲什么都没反应。必须新开窗口。</p>
+      <p><b>3. <code>go: no Go files in ...</code></b> → <code>cd</code> 没进到 <code>13-gin</code> 目录。看提示符里有没有 <code>13-gin</code>：<code>PS F:\MY\study\go\code\13-gin&gt;</code>。</p>
+    </div>
+
+    <h3>0. 先看一次 GET 请求的完整链路</h3>
+    <p>以 <code>curl.exe http://localhost:8080/api/devices</code> 为例，按顺序发生 5 件事：</p>
+    <table class="tbl">
+      <tr><th>步骤</th><th>发生什么</th></tr>
+      <tr><td>1</td><td>net/http 收到请求，按路由表找到 <code>/api/devices</code> → 调用 <code>handleDevices(w, r)</code></td></tr>
+      <tr><td>2</td><td><code>switch r.Method</code> 进入 <code>http.MethodGet</code> 分支（<code>r.Method</code> 是 <code>"GET"</code>）</td></tr>
+      <tr><td>3</td><td><code>w.Header().Set("Content-Type", "application/json")</code>：先写响应头，告诉客户端「这是 JSON」</td></tr>
+      <tr><td>4</td><td><code>json.NewEncoder(w).Encode(devices)</code>：把 devices 序列化成 JSON → 调 <code>w.Write</code> 写出去（<b>这一步隐式触发 200</b>）→ 末尾补一个换行</td></tr>
+      <tr><td>5</td><td>函数返回，响应发回客户端；连接保留复用</td></tr>
+    </table>
+    <pre><code>HTTP/1.1 200 OK
+Content-Type: application/json
+
+[{"name":"AP1","price":1000},{"name":"AP2","price":2000}]</code></pre>
+    <p><b>一句话理解 <code>Encode</code></b>：把 devices 变成 JSON，直接写进这次响应（状态码 200 是它顺手补的）。唯一要注意：<code>devices</code> 是 <code>nil</code> 时会输出 <code>null</code> 而不是 <code>[]</code>，前端 <code>.map</code> 会炸——用 <code>make([]Device, 0)</code> 建初值更稳。</p>
+
+    <h3>1. <code>w</code>：回信的笔</h3>
+    <p><code>http.ResponseWriter</code> 是<b>接口</b>，只有 3 个动作。只需要记住顺序：<b>头 → 状态码 → 内容</b>。</p>
+    <table class="tbl">
+      <tr><th>要做的事</th><th>怎么写</th><th>一句话提醒</th></tr>
+      <tr><td>设响应头</td><td><code>w.Header().Set(k, v)</code></td><td>必须在写状态码之前，之后改无效</td></tr>
+      <tr><td>设状态码</td><td><code>w.WriteHeader(404)</code></td><td>只能写一次；不写就是 200</td></tr>
+      <tr><td>写内容</td><td><code>w.Write([]byte("ok"))</code></td><td>只能写字节；写错误用 <code>http.Error(w, msg, code)</code></td></tr>
+    </table>
+    <pre><code>w.Header().Set("Content-Type", "application/json")   // ① 头
+w.WriteHeader(http.StatusCreated)                     // ② 状态码（可省，默认 200）
+json.NewEncoder(w).Encode(devices)                    // ③ 内容</code></pre>
+    <p><b>什么时候必须设 <code>Content-Type</code>？</b>一句话：<b>看 body 有没有东西、是什么格式——不看方法是 GET 还是 POST</b>：</p>
+    <table class="tbl">
+      <tr><th>响应</th><th>body</th><th>设 Content-Type？</th></tr>
+      <tr><td>GET 返回 JSON 数组</td><td>有（JSON）</td><td>✅ <code>application/json</code></td></tr>
+      <tr><td>POST 201 + 回显 JSON</td><td>有（JSON）</td><td>✅ 要设（不设也能跑，但严格客户端会按 <code>text/plain</code> 处理）</td></tr>
+      <tr><td>204 删除成功</td><td>无</td><td>❌ 不用设</td></tr>
+      <tr><td><code>http.Error(w, msg, 400)</code></td><td>纯文本</td><td>❌ 它内部自己设 <code>text/plain</code></td></tr>
+    </table>
+    <p>不设 Content-Type 时，Go 会按内容猜测（JSON 文本可能被标成 <code>text/plain</code>）——浏览器大多宽容，但代理、爬虫、严格客户端会出问题。</p>
+    <p><b>JS 对照</b>：<code>w.Header().Set</code> ≈ <code>res.setHeader</code>；<code>w.WriteHeader</code> ≈ <code>res.status</code>。<b>不同点</b>：JS 一条 <code>res.status(201).json(v)</code> 写完；Go 必须<b>先写状态码再 Encode</b>，顺序反了不报错，但 201 会被覆盖成 200。</p>
+    <p>签名固定是 <code>(w http.ResponseWriter, r *http.Request)</code>——<b><code>w</code> 不加 <code>*</code></b>，加了编译报错。</p>
+
+    <h3>2. <code>r</code>：收到的信封</h3>
+    <p><code>*http.Request</code> 是结构体指针，读请求的所有东西都从这里拿。</p>
+    <table class="tbl">
+      <tr><th>要拿的东西</th><th>怎么写</th><th>例子 / 提醒</th></tr>
+      <tr><td>方法</td><td><code>r.Method</code></td><td><code>"GET"</code> / <code>"POST"</code>；建议和 <code>http.MethodGet</code> 比</td></tr>
+      <tr><td>路径</td><td><code>r.URL.Path</code></td><td><code>/api/devices?q=ap</code> → <code>/api/devices</code>（不含 ? 后面）</td></tr>
+      <tr><td>参数（一个）</td><td><code>r.URL.Query().Get("q")</code></td><td>没有就返回空串，不会报错</td></tr>
+      <tr><td>参数（全部）</td><td><code>r.URL.Query()["tags"]</code></td><td><code>?tags=a&amp;tags=b</code> → <code>[]string{"a","b"}</code></td></tr>
+      <tr><td>请求头</td><td><code>r.Header.Get("Content-Type")</code></td><td>key 大小写不敏感</td></tr>
+      <tr><td>请求体</td><td><code>json.NewDecoder(r.Body).Decode(&amp;d)</code></td><td>是流：只能读一次；<b>服务端不用手动 Close</b>（net/http 在 handler 返回后自动关）</td></tr>
+    </table>
+    <pre><code>q := r.URL.Query()
+tags := q["tags"]      // 全部值；没有就是 nil，range 安全
+first := q.Get("tags") // 只要第一个；没有就是 ""</code></pre>
+    <p><b>两种多值写法</b>：<code>?tags=a&amp;tags=b</code>（重复键，浏览器表单的标准做法）→ 拿到 2 个；<code>?tags=a,b</code>（逗号串）→ 只拿到 1 个 <code>"a,b"</code>，要自己 <code>strings.Split</code>。</p>
+    <p><b>JS 对照</b>：<code>req.query.q</code> ≈ <code>Get("q")</code>；<code>URLSearchParams.getAll('tags')</code> ≈ <code>q["tags"]</code>。<b>最大不同</b>：Node 的 <code>req.body</code> 已经解析好了；Go 的 <code>r.Body</code> 是<b>原始流</b>，要自己解。</p>
+    <p><b>三个坑</b>：① Body 读两次（第二次是空的）；② 别写 <code>q["q"][0]</code>（key 不存在会 panic），用 <code>.Get()</code>；③ query key <b>大小写敏感</b>（<code>?Tags=</code> 用 <code>q["tags"]</code> 取不到）。</p>
+    <p><b>关于 Close：服务端不用写 <code>defer r.Body.Close()</code></b>——net/http 会在 handler 返回后自动关闭请求体（官方文档明确说明）。需要手动 Close 的是<b>客户端</b>：<code>resp, _ := http.Get(url)</code> 之后必须 <code>defer resp.Body.Close()</code>，否则连接泄漏。两处别记混。</p>
+    <p><b>路径参数（Go 1.22+）</b>：注册写 <code>"GET /api/devices/{id}"</code>，函数里 <code>r.PathValue("id")</code> 就能拿到——不用手切 URL。</p>
+    <p><b>back 对照</b>：gin 用 <code>c.Query / c.Param / c.QueryArray</code> 封装这些；需要原始对象时用 <code>c.Request</code>。smb 的 <code>parseTagsQuery</code> 就是「<code>QueryArray</code> 拿重复键 + <code>strings.Split</code> 兼容逗号」的真实例子。</p>
+
+    <h3>3. <code>json.NewEncoder(w).Encode(devices)</code></h3>
+    <p>两步：<code>NewEncoder(w)</code> 把「往哪写」绑定好；<code>Encode(devices)</code> 把数据变成 JSON 写进去。</p>
+    <pre><code>json.NewEncoder(w).Encode(devices)
+
+// 大致等于：
+b, _ := json.Marshal(devices)
+w.Write(b)
+w.Write([]byte("\n"))   // Encode 会多写一个换行，对 JSON 没影响</code></pre>
+    <p>只需要记两条：① 它<b>自动写 200</b>——想返回 201，要先 <code>w.WriteHeader(201)</code>；② 它<b>不设 Content-Type</b>，要你自己设。</p>
+    <p><b>它到底「变」了什么？</b><code>devices</code> 在内存里是结构体切片，<b>不是文本</b>；Encode 靠反射逐个字段读出来，拼成 JSON 文本：</p>
+    <table class="tbl">
+      <tr><th>内存里（Go 数据）</th><th>JSON 里（文本）</th></tr>
+      <tr><td>切片 <code>[]Device</code></td><td>数组 <code>[ ... ]</code></td></tr>
+      <tr><td>结构体 <code>Device{...}</code></td><td>对象 <code>{ ... }</code></td></tr>
+      <tr><td>字段 <code>Name</code>（tag <code>json:"name"</code>）</td><td>键 <code>"name"</code>（没 tag 就用 <code>"Name"</code>）</td></tr>
+      <tr><td><code>"AP1"</code>（string）/ <code>1000</code>（float64）</td><td><code>"AP1"</code>（带引号）/ <code>1000</code>（不带引号）</td></tr>
+      <tr><td>私有字段（小写开头）</td><td>跳过，不输出</td></tr>
+      <tr><td><code>chan</code> / <code>func</code></td><td>编不了，返回 error</td></tr>
+    </table>
+    <pre><code>Device{Name: "AP1", Price: 99.5}   →  {"name":"AP1","price":99.5}
+删掉 json tag 之后               →  {"Name":"AP1","Price":99.5}</code></pre>
+    <p><b>反向</b>：<code>Decode</code> 是「JSON 文本 → 结构体」；<code>Encode</code> 是「结构体 → JSON 文本」。</p>
+    <p><b>JS 对照</b>：<code>Encode(devices)</code> ≈ <code>res.json(devices)</code>。区别是 <code>res.json</code> 帮你把头和状态码都设好，Go 不帮。</p>
+    <p><b>为什么还能写文件？</b>因为 <code>NewEncoder</code> 收的是 <code>io.Writer</code> 接口，不是 HTTP 专用——<code>os.Stdout</code>、<code>*os.File</code> 都能传（csp 的 <code>logo.go</code> 就这么写文件）。</p>
+
+    <h3>4. <code>http.HandleFunc</code>：门口贴纸条</h3>
+    <p>作用一句话：<b>告诉程序「访问这个地址时，调用这个函数」</b>。启动时登记一次，请求来了才执行该函数。</p>
+    <p><b>它怎么调到你函数的？</b>注册 = 把函数存进路由表；请求来了，net/http <b>自己造好</b> <code>w</code> 和 <code>r</code>，按路径查表，直接调用你的函数：</p>
+    <pre><code>注册时：HandleFunc("/api/devices", handleDevices)  → 存进全局路由表
+请求时：解析出 r（方法/路径/头/body）→ 造好 w → 按 r.URL.Path 查表 → handleDevices(w, r)</code></pre>
+    <p>所以：① 你的函数<b>不会被 main 直接调用</b>（main 只负责注册和监听）；② <code>w</code>/<code>r</code> 是框架填的，参数名随便改都行。跟 JS 的 <code>app.get('/api/devices', (req, res) =&gt; {})</code> 完全一个套路。</p>
+    <pre><code>http.HandleFunc("/api/devices", func(w http.ResponseWriter, r *http.Request) { ... })
+http.ListenAndServe(":8080", nil)   // nil = 用上面登记的默认路由表</code></pre>
+    <table class="tbl">
+      <tr><th>地址写法</th><th>匹配范围</th></tr>
+      <tr><td><code>"/api/devices"</code></td><td>只匹配这个路径，<b>所有方法</b>都能进（自己 switch r.Method）</td></tr>
+      <tr><td><code>"/api/"</code></td><td><code>/api/</code> 开头的一律匹配（子树）</td></tr>
+      <tr><td><code>"GET /api/devices"</code></td><td>只匹配 GET，其他方法自动回 405（Go 1.22+）</td></tr>
+      <tr><td><code>"GET /api/devices/{id}"</code></td><td>路径参数，函数里 <code>r.PathValue("id")</code>（Go 1.22+）</td></tr>
+    </table>
+    <p><b>两个坑</b>：① 同一个地址注册两次，启动就 panic；② handler 是<b>并发</b>执行的——多个请求同时 POST 时，改同一个切片要加锁（<code>sync.Mutex</code>）。</p>
+    <pre><code>// back 真实代码：gobase/modules/health/k8shealth.go
+http.HandleFunc("/health", func(w http.ResponseWriter, r *http.Request) {
+    w.Write([]byte(`{"status":"OK"}`))   // 没设 Content-Type，会被当成 text/plain
+})
+http.ListenAndServe(":8081", nil)        // nil = 默认路由表</code></pre>
+    <p>这条读法：<b>先注册，再监听</b>（反了请求来了表是空的）。内部细节（函数怎么变成 <code>Handler</code> 接口）先不用管，看下面的 back 对照即可。</p>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>≈ node 原生 http.createServer + 手动路由——没框架时 Node 也这么苦。痛点同步显现：路由参数要手切 URL、中间件要手串、没有统一 JSON 响应。这些痛点就是 gin
+        存在的意义，下节课逐一对照。</p>
+    </div>
+    <div class="callout back">
+      <b>back 对照 · 一切框架的地基</b>
+      <p>标准库的 <code>http.Handler</code> 接口只有 <code>ServeHTTP(w, r)</code> 一个方法——gin 的整个 engine 实现的就是它（阶段 3 接口的终极实战：gin
+        不是取代 net/http，是实现它的 Handler）。<code>http.HandlerFunc</code> 更妙：<code>func(w, r)</code> 类型的函数自动实现 Handler
+        接口——函数是一等公民 + 隐式接口的组合拳，你传的所有匿名 handler 都靠它。</p>
+    </div>
+
+    <div class="callout ex">
+      <b>练习卡 · 13-gin 第一课（2026-11-10 已验收）</b>
+      <p><b>任务</b>：建 <code>go/code/13-gin/</code>，裸写 <code>GET/POST /api/devices</code>，两终端 curl 验证。</p>
+      <p><b>完成情况</b>：GET/POST/405 三路分支 ✅ · 201 + 回显 ✅ · 实测 2 条 → 3 条 ✅</p>
+      <p><b>验收要点（背下来）</b></p>
+      <p>① <code>http.ListenAndServe</code> 必须用 <code>log.Fatal(...)</code> 包住——否则端口被占用时进程静默退出，你只看到 <code>Failed to connect</code>，查不出原因。</p>
+      <p>② <b>负例必须实测</b>：<code>-d 'not-json'</code> 期望 400、<code>-X PUT</code> 期望 405。<code>http.Error</code> 后面的 <code>return</code> 漏了就会 double write（响应已发出，再写无效还会警告）。</p>
+      <p>③ <b>并发不安全</b>：<code>append</code> 不是原子操作（读 len/cap → 可能扩容 → 写元素 → 改 len），而 net/http 每个连接一个 goroutine。两个 POST 同时到会丢数据，GET 的 <code>Encode</code> 同时读 header 也算 race。用 <code>go run -race .</code> 并发打请求能复现，修法是 <code>sync.Mutex</code>。</p>
+      <p>④ <b>服务端不用 <code>defer r.Body.Close()</code></b>：net/http 在 handler 返回后自动关。要手动 Close 的是客户端拿到的 <code>resp.Body</code>——两处别记混。</p>
+      <p><b>遗留</b>：路径参数（选做）、负例实测、并发加锁，留到第二课开头补。</p>
+    </div>
+
+    <h2 id="l2">第二课 · gin 框架 <span class="chip done">已完成 · 2026-12-01 验收</span></h2>
+    <p class="sub">练习落在 code/13-gin/。net_scan/smb 的骨架。</p>
+
+    <h3>1. 路由与参数（完整可跑版）</h3>
+    <pre><code>package main
 
 import "github.com/gin-gonic/gin"
+
+// 请求 DTO：创建和更新共用；binding tag 就是校验规则
+type DeviceReq struct {
+    Name  string `json:"name" binding:"required"`   // 缺 name → 自动 400
+    Price int    `json:"price" binding:"min=0"`     // 负数 → 自动 400
+}
 
 func main() {
     r := gin.Default()                      // 自带 Logger + Recovery 中间件
@@ -178,7 +372,8 @@ func main() {
     {
         api.GET("/devices", listDevices)            // 查询参数 ?q=
         api.GET("/devices/:id", getDevice)          // 路径参数 :id
-        api.POST("/devices", createDevice)          // body JSON
+        api.POST("/devices", createDevice)          // 新建
+        api.PUT("/devices/:id", updateDevice)       // 全量更新：路径参数 + body
     }
     r.Run(":8080")                          // ≈ app.listen(8080)
 }
@@ -194,47 +389,232 @@ func getDevice(g *gin.Context) {
 }
 
 func createDevice(g *gin.Context) {
-    var req struct {                        // 请求 DTO：匿名 struct 就地定义
-        Name  string `json:"name" binding:"required"`    // binding tag = 校验规则
-        Price int    `json:"price"`
-    }
+    var req DeviceReq
     if err := g.BindJSON(&amp;req); err != nil {           // body → struct；校验失败自动 400
         return                              // BindJSON 失败时响应已写好，直接 return
     }
     g.JSON(201, gin.H{"created": req.Name})
-}</code></pre>
-  <pre><code>curl http://localhost:8080/api/devices?q=ap
-curl http://localhost:8080/api/devices/ap-1
-curl -X POST http://localhost:8080/api/devices -d '{"name":"AP3","price":50}'
-curl -X POST http://localhost:8080/api/devices -d '{"price":50}'    # 缺 name → 自动 400</code></pre>
+}
 
-  <h3>2. 中间件</h3>
-  <pre><code>r.Use(func(c *gin.Context) {          // r.Use = 全局；group.Use = 组内
+func updateDevice(g *gin.Context) {
+    id := g.Param("id")                     // ① 路径参数：改哪一条
+    var req DeviceReq
+    if err := g.BindJSON(&amp;req); err != nil {           // ② body：改成什么；校验失败自动 400
+        return
+    }
+    g.JSON(200, gin.H{"updated": id, "name": req.Name, "price": req.Price})
+}</code></pre>
+    <p><b>PUT 与 POST 的区别</b>：POST 是「新建，路径里没有 id」；PUT 是「更新指定 id 的那条，路径里带 id」。两者都要读 body，所以处理函数结构几乎一样，只多一行 <code>g.Param("id")</code>。</p>
+    <pre><code># 注意统一用 curl.exe（PowerShell 里 curl 是别名，不认 -X/-d）
+curl.exe "http://localhost:8080/api/v1/devices?q=ap"
+curl.exe http://localhost:8080/api/v1/devices/ap-1
+curl.exe -X POST http://localhost:8080/api/v1/devices -H "Content-Type: application/json" -d '{\"name\":\"AP3\",\"price\":50}'
+curl.exe -X POST http://localhost:8080/api/v1/devices -H "Content-Type: application/json" -d '{\"price\":50}'
+# → 缺 name，自动 400
+
+curl.exe -X PUT http://localhost:8080/api/v1/devices/ap-1 -H "Content-Type: application/json" -d '{\"name\":\"AP9\",\"price\":99}'
+# → {"updated":"ap-1","name":"AP9","price":99}   状态 200
+
+curl.exe -X PUT http://localhost:8080/api/v1/devices/ap-1 -H "Content-Type: application/json" -d '{\"name\":\"AP9\",\"price\":-1}'
+# → price 不满足 min=0，自动 400</code></pre>
+    <div class="callout pit">
+      <b>三个坑</b>
+      <p><b>① PUT 不是 PATCH</b>：PUT 约定是<b>全量替换</b>（body 里没传的字段会被重置成零值）；只想改一个字段应该用 <code>api.PATCH</code>。本示例是全量语义。</p>
+      <p><b>② 路径要带 <code>/api/v1</code></b>：路由组 <code>r.Group("/api/v1")</code> 会给组内所有路由自动加前缀。写 <code>/api/devices</code> 会 404。</p>
+      <p><b>③ 同一个 <code>:id</code> 位置不能既写死又写参数</b>：gin 里 <code>/devices/:id</code> 和 <code>/devices/all</code> 同时注册会 panic，要么都参数化，要么换路径。</p>
+    </div>
+
+    <h3>2. 中间件</h3>
+    <pre><code>r.Use(func(c *gin.Context) {          // r.Use = 全局；group.Use = 组内
     start := time.Now()
     c.Next()                            // 放行给后续 handler（先序段到此为止）
     log.Println(time.Since(start))      // 回来记耗时（后序段——响应已写完）
 })</code></pre>
 
-  <h3>3. JS 对照</h3>
-  <div class="callout js">
-    <b>JS 对照（Express 老家）</b>
-    <p>RouterGroup ≈ express.Router()；g.Param("id") ≈ req.params.id；g.Query ≈ req.query；BindJSON ≈ body-parser + 校验二合一（校验规则写在 struct tag：<code>binding:"required"</code>，不用 Joi 手写 schema）；c.Next() 中间件链 ≈ next()（gin 是先序+后序两段，不是真洋葱）；gin.H ≈ 直接 res.json({...})。</p>
-    <p><b>易踩坑</b>：handler 忘 return 是经典 bug——c.JSON 只是写响应不中断函数，后面再写一个 c.JSON 就 double write（back 源码每个错误分支都紧跟 return 的原因，阶段 3 错误处理三段式在 gin 里的形态）。</p>
-  </div>
+    <h3>3. gin 常用 API 速查</h3>
+    <p class="sub">这一课你写过的每个函数，都在这里查得到「干什么 / 怎么用 / 坑在哪」。</p>
 
-  <h3>4. back 真实代码</h3>
-  <div class="callout back">
-    <b>back 真实代码 ×2</b>
-    <p>net_scan 入口（cmd/server/main.go）——三行骨架 + 中间件实战：</p>
-    <pre><code>r := gin.Default()
+    <h4>3.1 启动与路由</h4>
+    <table class="tbl">
+      <tr><th>API</th><th>作用</th><th>用法</th><th>坑</th></tr>
+      <tr>
+        <td><code>gin.Default()</code></td>
+        <td>创建引擎，自带 <b>Logger + Recovery</b> 两个中间件</td>
+        <td><code>r := gin.Default()</code></td>
+        <td>要纯净引擎用 <code>gin.New()</code>（不带日志，panic 也没人兜）</td>
+      </tr>
+      <tr>
+        <td><code>gin.New()</code></td>
+        <td>创建空引擎，不挂任何中间件</td>
+        <td><code>r := gin.New()</code></td>
+        <td>不挂 <code>gin.Recovery()</code> 的话，handler 里一个 panic 就打挂整个服务</td>
+      </tr>
+      <tr>
+        <td><code>r.Group(prefix)</code></td>
+        <td>建路由组，统一前缀 + 统一中间件</td>
+        <td><code>api := r.Group("/api/v1")</code></td>
+        <td>组内路由写相对路径 <code>api.GET("/devices")</code>，实际是 <code>/api/v1/devices</code>；写成绝对路径会重复前缀</td>
+      </tr>
+      <tr>
+        <td><code>api.GET(path, handlers...)</code></td>
+        <td>注册一条路由（还有 POST/PUT/DELETE/PATCH）</td>
+        <td><code>api.GET("/devices/:id", getDevice)</code></td>
+        <td>方法名<b>全大写</b>，写成 <code>api.Get</code> 编译报错；同一个路径同一个方法不能注册两次（panic）</td>
+      </tr>
+      <tr>
+        <td><code>r.Run(addr)</code></td>
+        <td>监听端口并启动服务（阻塞）</td>
+        <td><code>r.Run(":8080")</code></td>
+        <td>返回 error 但常被忽略；端口占用时静默退出 → 用 <code>log.Fatal(r.Run(":8080"))</code></td>
+      </tr>
+    </table>
+
+    <h4>3.2 读请求参数</h4>
+    <table class="tbl">
+      <tr><th>API</th><th>作用</th><th>用法 / 返回</th><th>坑</th></tr>
+      <tr>
+        <td><code>c.Param("id")</code></td>
+        <td>取<b>路径参数</b>（<code>:id</code> 那段）</td>
+        <td><code>/devices/ap-1</code> → <code>"ap-1"</code>（string）</td>
+        <td>永远是 string，要数字得自己 <code>strconv.Atoi</code>；路由里没定义 <code>:id</code> 就返回空串</td>
+      </tr>
+      <tr>
+        <td><code>c.Query("q")</code></td>
+        <td>取<b>查询参数</b>（<code>?q=xx</code>）</td>
+        <td>不传 → 空串 <code>""</code></td>
+        <td>空串分不清「没传」和「传了空值」；要默认值用 <code>c.DefaultQuery("page", "1")</code></td>
+      </tr>
+      <tr>
+        <td><code>c.QueryArray("tags")</code></td>
+        <td>取<b>同名多值</b>参数</td>
+        <td><code>?tags=a&amp;tags=b</code> → <code>[]string{"a","b"}</code></td>
+        <td>只有一个值时返回长度 1 的切片，不是 string</td>
+      </tr>
+      <tr>
+        <td><code>c.GetHeader("Authorization")</code></td>
+        <td>取请求头</td>
+        <td>不存在 → <code>""</code></td>
+        <td><b>大小写不敏感</b>（<code>authorization</code> 也能取到）；注意和 query 不同，query 是敏感的</td>
+      </tr>
+      <tr>
+        <td><code>c.Request</code></td>
+        <td>拿到底层 <code>*http.Request</code></td>
+        <td><code>c.Request.Method</code> / <code>c.Request.URL.Path</code></td>
+        <td>gin 只是包装，底层还是第一课学的那套</td>
+      </tr>
+    </table>
+
+    <h4>3.3 读请求体（JSON）</h4>
+    <table class="tbl">
+      <tr><th>API</th><th>作用</th><th>校验失败时</th><th>坑</th></tr>
+      <tr>
+        <td><code>c.BindJSON(&amp;req)</code></td>
+        <td>解 body 到 struct + 按 <code>binding</code> tag 校验</td>
+        <td><b>自动写 400 并终止</b>，但 body 为空</td>
+        <td>必须紧跟 <code>return</code>；想返回详细错误信息就用下面的 Should 版</td>
+      </tr>
+      <tr>
+        <td><code>c.ShouldBindJSON(&amp;req)</code></td>
+        <td>同上，但<b>不写响应</b></td>
+        <td>只返回 error，由你决定怎么回</td>
+        <td>能拿到 <code>err.Error()</code> 里的具体校验原因（如 <code>failed on the 'required' tag</code>）</td>
+      </tr>
+      <tr>
+        <td><code>binding:"required"</code></td>
+        <td>struct tag：该字段必填</td>
+        <td>空 → 校验失败</td>
+        <td>对 int 来说 <b>0 也算「没填」</b>，所以价格字段别用 required</td>
+      </tr>
+      <tr>
+        <td><code>binding:"min=0"</code></td>
+        <td>struct tag：数值下限</td>
+        <td>负数 → 校验失败</td>
+        <td>只对数字/长度生效，<code>min=0</code> 允许 0，但配合 required 时 0 又会被 required 拦下——两个 tag 别混用</td>
+      </tr>
+    </table>
+    <p class="sub">解 body 的 struct 建议单独定义（如 <code>type DeviceReq struct{...}</code>），POST 和 PUT 就能共用一份校验规则，不用各写一个匿名 struct。</p>
+
+    <h4>3.4 写响应</h4>
+    <table class="tbl">
+      <tr><th>API</th><th>作用</th><th>用法</th><th>坑</th></tr>
+      <tr>
+        <td><code>c.JSON(code, obj)</code></td>
+        <td>设 <code>Content-Type: application/json</code> + 状态码 + 序列化</td>
+        <td><code>c.JSON(200, gin.H{"ok": true})</code></td>
+        <td>写完<b>不会中断函数</b>，后面必须 <code>return</code>，否则可能被后面的 JSON 覆盖</td>
+      </tr>
+      <tr>
+        <td><code>gin.H{}</code></td>
+        <td>便捷 map，等价 <code>map[string]any</code></td>
+        <td><code>gin.H{"id": 1, "name": "AP1"}</code></td>
+        <td>输出 key 按<b>字母序</b>排（map 无序），别依赖字段顺序</td>
+      </tr>
+      <tr>
+        <td><code>c.Status(code)</code></td>
+        <td>只写状态码，不写 body</td>
+        <td><code>c.Status(204)</code></td>
+        <td>适合 DELETE 成功（无内容返回）；写了 body 就别用它</td>
+      </tr>
+      <tr>
+        <td><code>c.AbortWithStatusJSON(code, obj)</code></td>
+        <td>写响应 + <b>终止</b>后续 handler</td>
+        <td><code>c.AbortWithStatusJSON(401, gin.H{"error": "unauthorized"})</code></td>
+        <td>常用于中间件；<b>Abort 只设标记</b>，当前函数仍要 <code>return</code></td>
+      </tr>
+    </table>
+
+    <h4>3.5 中间件</h4>
+    <table class="tbl">
+      <tr><th>API</th><th>作用</th><th>用法</th><th>坑</th></tr>
+      <tr>
+        <td><code>r.Use(mw)</code></td>
+        <td>全局注册中间件，所有路由都过</td>
+        <td><code>r.Use(corsMiddleware)</code></td>
+        <td>必须在注册路由<b>之前</b>调用，之后加的只对后注册的路由生效</td>
+      </tr>
+      <tr>
+        <td><code>api.Use(mw)</code></td>
+        <td>只给这个组挂中间件</td>
+        <td><code>api.Use(tokenMiddleware)</code></td>
+        <td>子组会继承父组的中间件，不能反向取消</td>
+      </tr>
+      <tr>
+        <td><code>c.Next()</code></td>
+        <td>放行，执行后续 handler 和中间件</td>
+        <td>写在中间件里</td>
+        <td>gin 是「先序 + 后序」两段，不是 Express 的真洋葱：<code>c.Next()</code> 后面的代码在响应写完后才执行</td>
+      </tr>
+      <tr>
+        <td><code>c.Abort()</code></td>
+        <td>阻止后续 handler 执行</td>
+        <td>鉴权失败时调用</td>
+        <td>只设 <code>abortIndex</code> 标记，<b>不终止当前函数</b>——后面仍要 <code>return</code></td>
+      </tr>
+    </table>
+
+    <h3>4. JS 对照</h3>
+    <div class="callout js">
+      <b>JS 对照（Express 老家）</b>
+      <p>RouterGroup ≈ express.Router()；g.Param("id") ≈ req.params.id；g.Query ≈ req.query；BindJSON ≈ body-parser +
+        校验二合一（校验规则写在 struct tag：<code>binding:"required"</code>，不用 Joi 手写 schema）；c.Next() 中间件链 ≈ next()（gin
+        是先序+后序两段，不是真洋葱）；gin.H ≈ 直接 res.json({...})。</p>
+      <p><b>易踩坑</b>：handler 忘 return 是经典 bug——c.JSON 只是写响应不中断函数，后面再写一个 c.JSON 就 double write（back 源码每个错误分支都紧跟 return
+        的原因，阶段 3 错误处理三段式在 gin 里的形态）。</p>
+    </div>
+
+    <h3>5. back 真实代码</h3>
+    <div class="callout back">
+      <b>back 真实代码 ×2</b>
+      <p>net_scan 入口（cmd/server/main.go）——三行骨架 + 中间件实战：</p>
+      <pre><code>r := gin.Default()
 r.Use(func(c *gin.Context) {                    // CORS 中间件（真实生产代码）
     c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
     ...
     c.Next()
 })
 api.RegisterRoutes(r)                           // 路由注册收敛到一个函数</code></pre>
-    <p>权限路由组（internal/api/handlers.go）——路由组 + 中间件组合出权限层级：</p>
-    <pre><code>authAware := authGroup(api)                    // 登录就能访问
+      <p>权限路由组（internal/api/handlers.go）——路由组 + 中间件组合出权限层级：</p>
+      <pre><code>authAware := authGroup(api)                    // 登录就能访问
 {
     authAware.GET("/auth/me", GetAuthMe)
     authAware.POST("/logout", requireAuthenticated(), Logout)   // 路由级中间件
@@ -245,125 +625,500 @@ scanRoutes := permissionGroup(api, func(perms authPermissions) bool {   // 按�
 {
     scanRoutes.POST("/scan", TriggerScan)
 }</code></pre>
-    <p>handler 本体是函数式的（结构最简，阶段 1 就见过）：<code>GetDevices(c *gin.Context)</code> 里 Bind/Query/JSON 三板斧 + 错误分支 return。smb 的路由注册则是组 → controller 循环（接口 + 隐式实现 + map 的合体，阶段 3 见过的 RegisterRoutes）。</p>
-  </div>
+      <p>handler 本体是函数式的（结构最简，阶段 1 就见过）：<code>GetDevices(c *gin.Context)</code> 里 Bind/Query/JSON 三板斧 + 错误分支 return。smb
+        的路由注册则是组 → controller 循环（接口 + 隐式实现 + map 的合体，阶段 3 见过的 RegisterRoutes）。</p>
+    </div>
 
-  <h3>5. 练习</h3>
-  <div class="callout ex">
-    <b>练习 · code/13-gin/</b>
-    <ol>
-      <li>起服务：GET /api/devices 返回硬编码列表、POST /api/devices 用 BindJSON 收 Device 回显</li>
-      <li>路径参数版 GET /api/devices/:id、查询参数 ?q= 过滤</li>
-      <li>写一个耗时中间件 + 一个 token 校验失败中间件（401）</li>
-      <li>binding:"required" 体验：POST 空 body 看自动 400</li>
-      <li>curl 全流程走通（GET 列表 → POST 新增 → GET 详情）</li>
-    </ol>
-  </div>
+    <h3>6. 练习</h3>
+    <div class="callout ex">
+      <b>练习 · code/13-gin/</b>
+      <ol>
+        <li>起服务：GET /api/v1/devices 返回硬编码列表、POST /api/v1/devices 用 BindJSON 收 Device 回显</li>
+        <li>路径参数版 GET /api/v1/devices/:id、查询参数 ?q= 过滤</li>
+        <li><b>PUT /api/v1/devices/:id 全量更新</b>：路径参数取 id + BindJSON 读 body，200 返回更新后的对象</li>
+        <li>写一个耗时中间件 + 一个 token 校验失败中间件（401）</li>
+        <li>binding:"required" 体验：POST 空 body 看自动 400；PUT 传 price=-1 看 min=0 校验 400</li>
+        <li>curl 全流程走通（GET 列表 → POST 新增 → PUT 更新 → GET 详情）</li>
+      </ol>
+    </div>
+    <div class="callout note">
+      <b>练习卡 · 13-gin 第二课（2026-12-01 已验收）</b>
+      <p>练习落在 <code>code/13-gin/gin-server/</code>。课件 6 项全部跑通，额外改动 4 处：devices 改成包级共享切片（数据流闭环）、?q= 大小写不敏感过滤、BindJSON 负例手动返回详细错误（gin 默认只写 400 空 body）、Device 加 ID 字段配套 PUT 更新。</p>
+      <p>验收要点：</p>
+      <p>① <b>中间件分层次挂载</b>：r.Use 全局、api.Use 组内。token 中间件用 c.AbortWithStatusJSON + return 阻断后续 handler——不是 return 而是 Abort。耗时中间件 c.Next() 前后各一段，正是洋葱模型。</p>
+      <p>② <b>BindJSON vs ShouldBindJSON</b>：gin v1 里 BindJSON 是 ShouldBindWith 的别名（不自动写响应），官方的 BindWith 才会自动写 400 空 body。课件示例写 BindJSON 暗示"自动 400"是简化说法——实际上要自己接 error + return。</p>
+      <p>③ <b>import 顺序</b>：标准库（log/strings/time）放上面，第三方包（gin）放下面——gofmt 自动分组。</p>
+      <p>④ <b>gin 方法名全大写</b>：GET/POST/PUT/PATCH/DELETE，Express 是小写（app.get）——JS 迁移手误高发点。</p>
+      <p><b>遗留</b>：r.Run 返回值没接（log.Fatal 包住）、getDevice/updateDevice 找不到 ID 返回 200 空 body、len(devices)+1 生成 ID（gorm 自增主键会替代）、并发加锁（阶段 4 知识，第三课 gorm 用数据库事务解决）。</p>
+    </div>
 
-  <h2 id="l3">第三课 · gorm ORM <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">练习落在 code/14-gorm/（sqlite 免装数据库）。</p>
+    <h2 id="l3">第三课 · gorm ORM <span class="chip done">已完成 · 2026-12-14 验收</span></h2>
+    <p class="sub">练习落在 code/14-gorm/（sqlite 免装数据库）。</p>
 
-  <h3>1. 模型：struct + 双 tag（阶段 2 知识的正式兑现）</h3>
-  <pre><code>type Device struct {
-    ID    uint   `gorm:"primaryKey"`
-    Name  string `gorm:"type:varchar(64);uniqueIndex"`   // 唯一索引——插重复会报错
-    Price int    `gorm:"default:0"`
-    CreatedAt int64 `gorm:"autoCreateTime:milli"`        // smb Site 同款（阶段 2 读过的那个字段）
+    <h3>1. 全貌：这一课最终要写成的代码</h3>
+    <p class="sub">先扫一眼最终形态（就是 code/14-gorm/main.go，已跑通）。看不懂不要紧，第 2~5 节会把每个部分拆开讲，回头再看就懂了。</p>
+    <pre><code>package main
+
+import (
+    "errors"
+    "fmt"
+    "log"
+
+    "github.com/glebarez/sqlite"
+    "gorm.io/gorm"
+)
+
+type Device struct {
+    ID        uint   `gorm:"primaryKey"`
+    Name      string `gorm:"type:varchar(64);uniqueIndex"`
+    Price     int    `gorm:"default:0"`
+    CreatedAt int64  `gorm:"autoCreateTime:milli"`
 }
-func (Device) TableName() string { return "devices" }    // smb entity 同款方法（阶段 3 值接收者）</code></pre>
-  <p>阶段 2 精读 smb entity/site.go 时认识的 gorm tag，这里是亲手用：<code>primaryKey / type / default / uniqueIndex / autoCreateTime:milli / column</code>——同一套标签体系，从那一刻起你就已经会读 smb 的实体定义了。</p>
 
-  <h3>2. 连接 + 建表 + CRUD 四式（完整版）</h3>
-  <pre><code>db, err := gorm.Open(sqlite.Open("dev.db"), &amp;gorm.Config{})
+func main() {
+    // ① 连库
+    db, err := gorm.Open(sqlite.Open("dev.db"), &amp;gorm.Config{})
+    if err != nil {
+        log.Fatal("数据库连接失败", err)
+    }
+    db = db.Debug()                  // ② 之后每条 SQL 都打印
+
+    // ③ 建表
+    if err := db.AutoMigrate(&amp;Device{}); err != nil {
+        log.Fatal("建表失败", err)
+    }
+
+    // ④ 插 3 条（ID 自动回填到 seed[i].ID）
+    seed := []Device{
+        {Name: "AP1", Price: 9},
+        {Name: "AP2", Price: 1000},
+        {Name: "AP3", Price: 20000},
+    }
+    for i := range seed {
+        if err := db.Create(&amp;seed[i]).Error; err != nil {
+            fmt.Println("插入失败", err)
+            continue
+        }
+        fmt.Printf("插入成功-> ID=%d Name=%s CreatedAt=%d\n", seed[i].ID, seed[i].Name, seed[i].CreatedAt)
+    }
+
+    // ⑤ 查单条
+    var found Device
+    if err := db.First(&amp;found, "name=?", "AP1").Error; err != nil {
+        fmt.Println("查询失败", err)
+    } else {
+        fmt.Printf("查询成功-> %+v\n", found)
+    }
+
+    // ⑥ 查列表 + 条件
+    var list []Device
+    if err := db.Where("price &gt; ?", 50).Find(&amp;list).Error; err != nil {
+        fmt.Println("查询失败", err)
+    } else {
+        fmt.Printf("price&gt;50 共 %d 条记录\n", len(list))
+    }
+
+    // ⑦ 更新（按主键）
+    db.Model(&amp;found).Update("price", 79)
+
+    // ⑧ 删除（按主键）
+    db.Delete(&amp;found)
+
+    // ⑨ 异常：唯一索引冲突
+    dup := Device{Name: "AP2", Price: 1}
+    if err := db.Create(&amp;dup).Error; err != nil {
+        fmt.Println("重复插入失败", err)
+    }
+
+    // ⑩ 异常：查不存在
+    var none Device
+    err = db.First(&amp;none, "name = ?", "NOT_EXIST").Error
+    fmt.Println("查不存在的记录:", err)
+    fmt.Println("errors.Is 判定:", errors.Is(err, gorm.ErrRecordNotFound))
+}</code></pre>
+
+    <h3>2. 模型：struct + gorm tag 逐个说</h3>
+    <pre><code>type Device struct {
+    ID        uint   `gorm:"primaryKey"`
+    Name      string `gorm:"type:varchar(64);uniqueIndex"`
+    Price     int    `gorm:"default:0"`
+    CreatedAt int64  `gorm:"autoCreateTime:milli"`
+}</code></pre>
+    <p>struct 里**只有字段定义，没有任何 SQL**。gorm 靠反引号里的 tag 决定「这一列建表时长什么样」，靠<b>字段名</b>决定列名（`CreatedAt` → `created_at`，驼峰自动转下划线）。</p>
+    <table class="tbl">
+      <tr>
+        <th>tag</th>
+        <th>作用</th>
+        <th>不写会怎样</th>
+      </tr>
+      <tr>
+        <td><code>primaryKey</code></td>
+        <td>标记这一列是主键</td>
+        <td>gorm 会自己找名叫 <code>ID</code> 的字段当主键——名字必须叫 ID，否则报「主键未定义」</td>
+      </tr>
+      <tr>
+        <td><code>type:varchar(64)</code></td>
+        <td>建表时该列类型为 <code>varchar(64)</code></td>
+        <td>按 Go 类型猜：<code>string</code> → <code>text</code>（SQLite 里不限制长度）</td>
+      </tr>
+      <tr>
+        <td><code>uniqueIndex</code></td>
+        <td>建唯一索引，插重复值报错</td>
+        <td>可以插任意多条同名记录</td>
+      </tr>
+      <tr>
+        <td><code>default:0</code></td>
+        <td>建表时该列默认值 0</td>
+        <td>没有默认值；Go 的零值 0 仍会被显式写进 INSERT</td>
+      </tr>
+      <tr>
+        <td><code>autoCreateTime:milli</code></td>
+        <td>Create 时自动填「当前毫秒时间戳」</td>
+        <td>不填，永远是 0</td>
+      </tr>
+    </table>
+    <p class="sub">表名从哪来？struct 名 <code>Device</code> 复数化 → <code>devices</code>。想改名就加方法 <code>func (Device) TableName() string { return "my_devices" }</code>（本课用不上，smb 的 entity 里有）。</p>
+
+    <h3>3. 落地准备：go mod init + 驱动选型（Windows 必看）</h3>
+    <p><code>14-gorm</code> 是独立练习目录，需要有自己的 go.mod（和 13-gin 一样）：</p>
+    <pre><code>cd f:\MY\study\go\code\14-gorm
+go mod init 14-gorm
+go mod tidy     # 写完下面的 import 再跑，会自动下载依赖</code></pre>
+    <div class="callout pit">
+      <b>⚠️ 坑：gorm.io/driver/sqlite 在这台机器上编译不过</b>
+      <p>它底层依赖 <code>github.com/mattn/go-sqlite3</code>——用 C 写的，编译需要 <b>CGO + gcc</b>。本机实测 <code>CGO_ENABLED=0</code>、<code>gcc</code> 未安装，所以 <code>go run</code> 会停在：</p>
+      <pre><code>cgo: C compiler "gcc" not found</code></pre>
+      <p><b>正解：换纯 Go 驱动</b> <code>github.com/glebarez/sqlite</code>（底层是 <code>modernc.org/sqlite</code>，纯 Go 实现，不需要任何编译器）。</p>
+      <p>为什么换驱动不用改业务代码？因为 <code>gorm.Open</code> 的第一个参数是 <b>Dialector 接口</b>，谁实现都行——这正是 ORM 的价值：换实现不改调用。</p>
+    </div>
+    <p>import 就这么写（<b>包名仍叫 sqlite，调用一字不变</b>）：</p>
+    <pre><code>import (
+    "errors"        // 最后用 errors.Is 判 ErrRecordNotFound
+    "fmt"
+    "log"
+
+    "github.com/glebarez/sqlite"    // 纯 Go 驱动，替代 gorm.io/driver/sqlite
+    "gorm.io/gorm"
+)</code></pre>
+    <p>想用官方驱动也行，前提是装 MinGW-w64（提供 gcc）并把 <code>CGO_ENABLED</code> 设为 1——学习阶段不值得，纯 Go 版功能完全够用。</p>
+
+    <h3>4. 逐个 API 拆解（哪个不懂点哪个）</h3>
+    <p class="sub">下面每个函数都按「作用 / 参数 / 返回 / 坑」四栏说明，配一行真实代码。全部来自你跑通的 main.go。</p>
+
+    <h4>4.1 gorm.Open —— 打开数据库连接</h4>
+    <pre><code>db, err := gorm.Open(sqlite.Open("dev.db"), &amp;gorm.Config{})</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>按「驱动 + 配置」建立数据库连接，返回一个 <code>*gorm.DB</code> 句柄，后续所有 CRUD 都通过它发出去</td></tr>
+      <tr><td><b>参数 1</b></td><td><code>gorm.Dialector</code> 接口：告诉 gorm 用哪种数据库、连哪里</td></tr>
+      <tr><td><b>参数 2</b></td><td><code>*gorm.Config</code>：全局配置，传 <code>&amp;gorm.Config{}</code> = 全用默认</td></tr>
+      <tr><td><b>返回</b></td><td><code>(*gorm.DB, error)</code>——Go 惯例，可能失败的操作必返回 error</td></tr>
+      <tr><td><b>坑</b></td><td>连接失败<b>不会 panic</b>，必须自己判 <code>if err != nil</code>，否则后面所有操作都在用 nil 指针</td></tr>
+    </table>
+    <p class="sub">为什么第二参数传指针？因为 gorm 要读写配置字段，传值会复制一份，改了不生效——阶段 2 值语义的老规矩。</p>
+
+    <h4>4.2 sqlite.Open —— 打包「怎么连」，但还没连</h4>
+    <pre><code>sqlite.Open("dev.db")</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>返回一个 Dialector（「连接说明书」），交给 <code>gorm.Open</code> 之后才真正去打开文件</td></tr>
+      <tr><td><b>参数</b></td><td>数据库文件路径。<code>"dev.db"</code> 是<b>相对路径</b></td></tr>
+      <tr><td><b>返回</b></td><td><code>gorm.Dialector</code>（接口），不是连接本身</td></tr>
+      <tr><td><b>坑</b></td><td>相对路径的基准是<b>进程工作目录</b>，不是源码所在目录。在 <code>F:\MY\study</code> 跑就会把 dev.db 建在那；必须在 <code>14-gorm</code> 目录里 <code>go run .</code>。文件不存在会自动创建，不用手建</td></tr>
+    </table>
+    <p class="sub">换数据库只改这一行：MySQL 用 <code>mysql.Open("user:pass@tcp(127.0.0.1:3306)/dbname")</code>，PostgreSQL 用 <code>postgres.Open(dsn)</code>——因为传的是接口，其余 CRUD 代码一个字不用动。</p>
+
+    <h4>4.3 &amp;gorm.Config{} —— 全局配置</h4>
+    <pre><code>&amp;gorm.Config{
+    Logger: logger.Default.LogMode(logger.Info),   // 打印所有 SQL
+    SkipDefaultTransaction: true,                  // 单条写不开事务
+}</code></pre>
+    <table class="tbl">
+      <tr><th>写法</th><th>效果</th></tr>
+      <tr><td><code>&amp;gorm.Config{}</code></td><td>全默认：正常 SQL 不打印，只打印慢查询和错误</td></tr>
+      <tr><td><code>Logger: ...LogMode(logger.Info)</code></td><td>全局打印所有 SQL（等价于每次调用都加 Debug）</td></tr>
+      <tr><td><code>SkipDefaultTransaction: true</code></td><td>单条 INSERT 不套事务，略快（批量写慎用）</td></tr>
+    </table>
+
+    <h4>4.4 db.Debug() —— 把 SQL 打出来</h4>
+    <pre><code>db = db.Debug()                       // 之后所有操作都打印
+db.Debug().Where("price &gt; ?", 50).Find(&amp;list)   // 只有这一条打印</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>返回一个新的 <code>*gorm.DB</code>，日志级别调到 Info，之后每条 SQL 都打到<b>终端</b>（就是跑 <code>go run .</code> 的那个窗口）</td></tr>
+      <tr><td><b>用在哪</b></td><td><code>db = db.Debug()</code> 要放在 <b>AutoMigrate 之前</b>，这样连建表 SQL 也能看到</td></tr>
+      <tr><td><b>输出长啥样</b></td><td><code>[4.9ms] [rows:1] INSERT INTO ... RETURNING `id`</code>：耗时 / 影响行数 / SQL 原文</td></tr>
+      <tr><td><b>坑</b></td><td><code>rows:N</code> 里 <code>N=0</code> 表示「SQL 执行成功但没匹配到数据」，<b>不是错误</b>；DDL 语句显示 <code>rows:-</code></td></tr>
+    </table>
+
+    <h4>4.5 db.AutoMigrate —— 按 struct 建表</h4>
+    <pre><code>if err := db.AutoMigrate(&amp;Device{}); err != nil {
+    log.Fatal("建表失败", err)
+}</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>读 struct 的字段和 gorm tag，自动生成 <code>CREATE TABLE</code> / 建索引；表已存在则只补缺失的列（≈ 自动迁移脚本）</td></tr>
+      <tr><td><b>参数</b></td><td>模型指针 <code>&amp;Device{}</code>（空结构体即可，只用来取类型信息）</td></tr>
+      <tr><td><b>返回</b></td><td><code>error</code>，必须判——建表失败后面 Create 会以「表不存在」挂掉，排查时容易绕远</td></tr>
+      <tr><td><b>实际 SQL</b></td><td>先 <code>SELECT count(*) FROM sqlite_master WHERE ...</code> 查表在不在，不在才 <code>CREATE TABLE</code>，再 <code>CREATE UNIQUE INDEX</code></td></tr>
+      <tr><td><b>坑</b></td><td>它<b>不删列、不改类型</b>。字段改名会新增一列，旧列留着——生产环境用正式迁移工具，AutoMigrate 只适合开发期</td></tr>
+    </table>
+
+    <h4>4.6 db.Create —— 插入，ID 自动回填</h4>
+    <pre><code>d := Device{Name: "AP1", Price: 9}
+if err := db.Create(&amp;d).Error; err != nil {
+    fmt.Println("插入失败", err)
+}
+fmt.Println(d.ID)         // 1 —— 数据库生成的，写回变量了</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>INSERT 一条记录；<code>ID</code>（自增主键）和 <code>CreatedAt</code> 自动填好后<b>写回你传的那个变量</b></td></tr>
+      <tr><td><b>参数</b></td><td><b>必须传指针</b> <code>&amp;d</code>——靠指针才能把生成的 ID 写回来</td></tr>
+      <tr><td><b>返回</b></td><td><code>*gorm.DB</code>（不是 error！），错误在它的 <code>.Error</code> 字段里</td></tr>
+      <tr><td><b>实际 SQL</b></td><td><code>INSERT INTO devices (name,price,created_at) VALUES ("AP1",9,...) RETURNING `id`</code></td></tr>
+      <tr><td><b>坑</b></td><td>传值 <code>db.Create(d)</code> 编译就过不了；违反 uniqueIndex 时返回 <code>UNIQUE constraint failed</code>，此时 <code>d.ID</code> 仍是 0</td></tr>
+    </table>
+    <p><b>ID 回填的原理</b>：gorm 执行 INSERT 后拿到数据库生成的 ID（SQLite 用 <code>RETURNING id</code>），再通过指针写进 <code>d.ID</code>。所以「插入后能立刻拿到 ID」不是魔法，是指针 + RETURNING。</p>
+
+    <h4>4.7 db.First —— 查第一条</h4>
+    <pre><code>var found Device
+if err := db.First(&amp;found, "name = ?", "AP1").Error; err != nil {
+    fmt.Println("查询失败", err)
+}</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>查<b>一条</b>记录填进 <code>found</code>；自动加 <code>ORDER BY id LIMIT 1</code></td></tr>
+      <tr><td><b>参数</b></td><td>① 结果指针（必填）② <code>条件字符串</code> + 可变参数（<code>?</code> 占位，防 SQL 注入）</td></tr>
+      <tr><td><b>返回</b></td><td><code>.Error</code>：找到 = nil；找不到 = <code>gorm.ErrRecordNotFound</code></td></tr>
+      <tr><td><b>实际 SQL</b></td><td><code>SELECT * FROM devices WHERE name="AP1" ORDER BY devices.id LIMIT 1</code></td></tr>
+      <tr><td><b>坑</b></td><td>「找不到」算<b>错误</b>（不像 Find 返回空切片），所以业务里常要单独判 <code>ErrRecordNotFound</code></td></tr>
+    </table>
+    <p class="sub">也可以用主键查：<code>db.First(&amp;found, 1)</code> → <code>WHERE id = 1</code>，更短。</p>
+
+    <h4>4.8 db.Where(...).Find(...) —— 查列表</h4>
+    <pre><code>var list []Device
+if err := db.Where("price &gt; ?", 50).Find(&amp;list).Error; err != nil {
+    fmt.Println("查询失败", err)
+}
+fmt.Println(len(list))    // 2</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td><code>Where</code> 拼条件（不执行），<code>Find</code> 才真正查询并填满切片</td></tr>
+      <tr><td><b>参数</b></td><td><code>Where(条件, 参数...)</code>；<code>Find(&amp;切片)</code> 传切片指针</td></tr>
+      <tr><td><b>返回</b></td><td>链式返回 <code>*gorm.DB</code>，最后用 <code>.Error</code> 取错误</td></tr>
+      <tr><td><b>实际 SQL</b></td><td><code>SELECT * FROM devices WHERE price &gt; 50</code>（<b>没有 LIMIT</b>）</td></tr>
+      <tr><td><b>坑</b></td><td>查不到不报错，返回<b>空切片</b>；用 <code>var list []Device</code> 时结果是 `nil`，序列化成 JSON 会变成 <code>null</code>，接口里要 <code>make([]Device, 0)</code></td></tr>
+    </table>
+    <p class="sub">链式顺序不能反：<code>db.Find(&amp;list).Where(...)</code> 是错的——<code>Find</code> 已经执行完了，后面的 Where 不生效。</p>
+
+    <h4>4.9 db.Model(...).Update(...) —— 按主键更新</h4>
+    <pre><code>db.Model(&amp;found).Update("price", 79)</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>更新<b>单列</b>；改多列用 <code>Updates(Device{...})</code> 或 <code>Updates(map[string]any{...})</code></td></tr>
+      <tr><td><b>参数</b></td><td><code>Model(&amp;found)</code> 提供表名 + 主键，<code>Update("列名", 新值)</code></td></tr>
+      <tr><td><b>实际 SQL</b></td><td><code>UPDATE devices SET price=79 WHERE id = 1</code></td></tr>
+      <tr><td><b>坑</b></td><td>① <code>found.ID</code> 必须有值，否则报 <code>WHERE conditions required</code>（gorm 拒绝无条件的全表更新，保护机制）② 内存里的 <code>found.Price</code> <b>不会自动变</b>，要重新查一次才准</td></tr>
+    </table>
+
+    <h4>4.10 db.Delete —— 按主键删除</h4>
+    <pre><code>db.Delete(&amp;found)</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td>删除 <code>found</code> 对应主键的那一行（真删除）</td></tr>
+      <tr><td><b>实际 SQL</b></td><td><code>DELETE FROM devices WHERE devices.id = 1</code></td></tr>
+      <tr><td><b>坑</b></td><td>同样要求主键有值，否则报错；如果 struct 里有 <code>gorm.DeletedAt</code> 字段，会变成<b>软删除</b>（只打标记不真删）</td></tr>
+    </table>
+
+    <h4>4.11 .Error —— gorm 的错误都在这</h4>
+    <pre><code>if err := db.Create(&amp;d).Error; err != nil { ... }</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>为什么</b></td><td>gorm 的方法要支持链式调用（<code>db.Where().Order().Limit().Find()</code>），没法像普通函数那样返回 error，所以把错误挂在 <code>.Error</code> 字段上</td></tr>
+      <tr><td><b>写法</b></td><td>链式片段后面统一接 <code>.Error</code>，再接 <code>if err != nil</code>——阶段 3 的错误处理在 ORM 层的形态</td></tr>
+    </table>
+
+    <h4>4.12 gorm.ErrRecordNotFound —— 哨兵错误</h4>
+    <pre><code>var none Device
+err := db.First(&amp;none, "name = ?", "NOT_EXIST").Error
+fmt.Println(err)                                        // record not found
+fmt.Println(errors.Is(err, gorm.ErrRecordNotFound))      // true</code></pre>
+    <table class="tbl">
+      <tr><th>项目</th><th>说明</th></tr>
+      <tr><td><b>作用</b></td><td><code>First</code>/<code>Take</code> 查不到时返回这个固定错误，用来区分「没这条记录」和「数据库真出错了」</td></tr>
+      <tr><td><b>怎么判</b></td><td><code>errors.Is(err, gorm.ErrRecordNotFound)</code>，<b>不要用 <code>==</code></b>（阶段 3 的哨兵错误 + 错误链）</td></tr>
+      <tr><td><b>业务写法</b></td><td>是它 → 返回 404；不是它 → 返回 500。混在一起前端就没法区分</td></tr>
+    </table>
+
+    <h3>5. gorm 调用 ↔ 真实 SQL 对照（摘自你的运行日志）</h3>
+    <p>这是学 ORM 最关键的一步：你写的链式调用，到底变成了什么 SQL。</p>
+    <table class="tbl">
+      <tr><th>你写的 gorm</th><th>实际执行的 SQL</th></tr>
+      <tr><td><code>AutoMigrate(&amp;Device{})</code></td><td><code>CREATE TABLE devices (id integer PRIMARY KEY AUTOINCREMENT, name varchar(64), price integer DEFAULT 0, created_at integer)</code> + <code>CREATE UNIQUE INDEX idx_devices_name</code></td></tr>
+      <tr><td><code>Create(&amp;d)</code></td><td><code>INSERT INTO devices (name,price,created_at) VALUES ("AP1",9,...) RETURNING id</code></td></tr>
+      <tr><td><code>First(&amp;found, "name=?", "AP1")</code></td><td><code>SELECT * FROM devices WHERE name="AP1" ORDER BY id LIMIT 1</code></td></tr>
+      <tr><td><code>Where("price &gt; ?", 50).Find(&amp;list)</code></td><td><code>SELECT * FROM devices WHERE price &gt; 50</code></td></tr>
+      <tr><td><code>Model(&amp;found).Update("price", 79)</code></td><td><code>UPDATE devices SET price=79 WHERE id = 1</code></td></tr>
+      <tr><td><code>Delete(&amp;found)</code></td><td><code>DELETE FROM devices WHERE devices.id = 1</code></td></tr>
+    </table>
+    <div class="callout js">
+      <b>日志的三个细节</b>
+      <p><code>rows:1</code> = 影响 1 行；<code>rows:2</code> = 查回 2 条；<code>rows:0</code> = 执行成功但没匹配到；<code>rows:-</code> = DDL 语句没有行数概念。</p>
+      <p><code>First</code> 会自动补 <code>ORDER BY id LIMIT 1</code>——所以它是「按主键顺序取第一条」，不是「随便取一条」。</p>
+      <p><code>Update</code> 能自动带 <code>WHERE id=1</code>，是因为 <code>Model(&amp;found)</code> 里 <code>found.ID</code> 有值。</p>
+    </div>
+
+    <h3>6. JS 对照</h3>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>gorm ≈ Sequelize/TypeORM：模型定义（struct+tag ≈ Model+装饰器）、关联、迁移。坑也同款：复杂查询生成的 SQL
+        不直观，要开日志看真身（<code>db.Debug()</code> ≈ Sequelize logging）。<code>?</code> 占位符 ≈ 参数化查询，字符串拼接 SQL 在两边都是安全红线。差异：gorm
+        无 eager/lazy loading 之分，关联要显式 Preload；错误不抛异常走 .Error 字段。</p>
+    </div>
+
+    <h3>7. back 对照：同一套 API 在真实项目里的样子</h3>
+    <div class="callout back">
+      <b>net_scan · backend/internal/storage/repo_mysql.go</b>
+      <p><b>① 连库：和你写的完全同构，只是驱动换了</b></p>
+      <pre><code>// repo_mysql.go:250
+db, err := gorm.Open(mysql.Open(dsn), &amp;gorm.Config{})
 if err != nil {
-    log.Fatal(err)                          // 连库失败没有活路
+    return nil, err
+}</code></pre>
+      <p>你的 <code>gorm.Open(sqlite.Open("dev.db"), &amp;gorm.Config{})</code> 和它只差第一个参数——这就是 4.2 节说的「换数据库只改这一行」。</p>
+
+      <p><b>② 生产环境多一步：设置连接池</b></p>
+      <pre><code>// repo_mysql.go:255-267
+sqlDB, err := db.DB()              // 从 *gorm.DB 取出底层 *sql.DB
+if err != nil {
+    return nil, err
 }
-db.AutoMigrate(&amp;Device{})                   // 按 struct + gorm tag 建表（≈ 迁移脚本自动生成）
+sqlDB.SetMaxOpenConns(cfg.Database.MaxOpen)                              // 最大并发连接数
+sqlDB.SetMaxIdleConns(cfg.Database.MaxIdle)                              // 最大空闲连接数
+sqlDB.SetConnMaxLifetime(time.Duration(cfg.Database.ConnLifetime) * time.Minute)  // 连接最长存活时间</code></pre>
+      <p class="sub">学习阶段可以不写（默认值够用）。上生产必须配，否则连接数要么打爆数据库、要么复用过期连接报错。</p>
 
-// INSERT（返回值都在 *Device 上回填：ID 自增主键写回 d.ID）
-d := Device{Name: "AP1", Price: 99}
-if err := db.Create(&amp;d).Error; err != nil {  // .Error 取错误——gorm 的链式调用统一这个姿势
-    fmt.Println("插入失败:", err)              // 比如违反唯一索引
+      <p><b>③ AutoMigrate 支持一次传多个模型</b></p>
+      <pre><code>// repo_mysql.go:269
+err = db.AutoMigrate(
+    &amp;mysqlDevice{},
+    &amp;mysqlESPProfile{},
+    &amp;mysqlAPProfile{},
+    &amp;mysqlACProfile{},
+    // ...共十几个模型
+)</code></pre>
+      <p>你在 4.5 节学的 <code>AutoMigrate(&amp;Device{})</code> 是它的单参数版——参数是可变参数 <code>...interface{}</code>，传几个都行。</p>
+
+      <p><b>④ 「有就不插、没有才插」的初始化写法</b></p>
+      <pre><code>// repo_mysql.go:411-421
+if err := r.db.Model(&amp;mysqlAppSetting{}).Count(&amp;settingsCount).Error; err != nil {
+    return err
 }
+if settingsCount == 0 {
+    if err := r.db.Create(&amp;mysqlAppSetting{
+        ID:            1,
+        ScanInterval:  cfg.Scanner.Interval,
+        RetentionDays: 90,
+    }).Error; err != nil {
+        return err
+    }
+}</code></pre>
+      <p>用到的 <code>Model</code> / <code>Count</code> / <code>Create</code> 全是你这一课学过的——只是组合成了业务模式。</p>
 
-// SELECT 单条（? 占位防注入——字符串拼接 SQL 是安全红线）
-var found Device
-db.First(&amp;found, "name = ?", "AP1")          // 找不到 → ErrRecordNotFound（errors.Is 判它）
+      <p><b>⑤ 批量插入：切片 + 一个 Create</b></p>
+      <pre><code>// repo_mysql.go:429-433
+rows := make([]mysqlScannerCIDR, 0, len(cfg.Scanner.CIDRs))
+for index, cidr := range cfg.Scanner.CIDRs {
+    rows = append(rows, mysqlScannerCIDR{DisplayOrder: index, CIDR: cidr})
+}
+if err := r.db.Create(&amp;rows).Error; err != nil {   // 传切片指针，gorm 逐条插入并回填 ID
+    return err
+}</code></pre>
 
-// SELECT 列表 + 条件
-var list []Device
-db.Where("price &gt; ?", 50).Find(&amp;list)
+      <p><b>smb 则多包一层</b>：不直接调 gorm，而是走 gobase 的泛型仓储 <code>repo.Insert(ctx, &amp;site)</code>，内部还是这几行——阶段 7 精读时再拆这层洋葱。</p>
+    </div>
 
-// UPDATE / DELETE
-db.Model(&amp;found).Update("price", 79)
-db.Delete(&amp;found)</code></pre>
-  <p>三个要点：① gorm 的链式调用结果都有 <code>.Error</code> 字段——阶段 3 的 if err != nil 在 ORM 层的形态；② <code>First</code> 找不到记录返回 <code>gorm.ErrRecordNotFound</code>，用 <code>errors.Is(err, gorm.ErrRecordNotFound)</code> 判定（错误链实战）；③ <code>db.Debug()</code> 打印真实 SQL（如 <code>db.Debug().Where(...).Find(...)</code>）——复杂查询看真身是排障标配。</p>
+    <h3>8. 练习</h3>
+    <div class="callout ex">
+      <b>练习 · code/14-gorm/</b>
+      <ol>
+        <li><code>go mod init 14-gorm</code> + import 换 <code>github.com/glebarez/sqlite</code> + <code>go mod tidy</code></li>
+        <li>AutoMigrate 建 Device 表，插入 3 条，打印自增 ID 回填</li>
+        <li>四式全跑：First / Where().Find() / Update / Delete，每步 db.Debug() 看真实 SQL</li>
+        <li>给 Name 加 uniqueIndex tag，插重复值看 err</li>
+        <li>查一条不存在的：First 返回 ErrRecordNotFound，用 errors.Is(err, gorm.ErrRecordNotFound) 判定</li>
+      </ol>
+      <p><b>验收要点（2026-12-14，6/6 通过）</b></p>
+      <ul>
+        <li><code>db = db.Debug()</code> 放在 AutoMigrate <b>之前</b>，连建表 SQL 都能打出来；输出在跑 <code>go run .</code> 的同一个终端，不用另开窗口</li>
+        <li>SQL 日志里读出三件事：<code>INSERT ... RETURNING id</code>（ID 回填的实现）、<code>First</code> 自动补 <code>ORDER BY id LIMIT 1</code>、<code>Update</code> 自动带 <code>WHERE id = ?</code>（Model 里的对象主键必须有值）</li>
+        <li><code>rows:N</code> 是受影响行数，<code>rows:0</code> = SQL 执行成功但没匹配到数据，<b>不是错误</b></li>
+        <li>CRUD 闭环：UPDATE 后再查一次确认新值、DELETE 后查剩余条数，而不是只打印内存里的旧对象</li>
+      </ul>
+      <div class="callout pit">
+        <b>本轮返工换来的教训：验证「预期失败」时，没失败 = 测试本身有问题</b>
+        <p>第一版用 <code>Name: "AP1"</code> 验唯一索引，但 AP1 在前面的 <code>DELETE</code> 里已被删掉，插入自然成功（<code>rows:1</code>、无错误输出）——这是<b>假通过</b>。改成 <code>Name: "AP2"</code>（仍在表中）后才真正触发约束：<code>rows:0</code> + <code>UNIQUE constraint failed: devices.name (2067)</code>。</p>
+        <p>以后写测试/验证脚本都要盯这一条：<b>预期的错误必须真的出现</b>。</p>
+      </div>
+      <p class="sub">重跑前记得 <code>Remove-Item dev.db</code>：上次运行留下的数据会让开头的插入先撞唯一索引。</p>
+    </div>
 
-  <h3>3. JS 对照</h3>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>gorm ≈ Sequelize/TypeORM：模型定义（struct+tag ≈ Model+装饰器）、关联、迁移。坑也同款：复杂查询生成的 SQL 不直观，要开日志看真身（<code>db.Debug()</code> ≈ Sequelize logging）。<code>?</code> 占位符 ≈ 参数化查询，字符串拼接 SQL 在两边都是安全红线。差异：gorm 无 eager/lazy loading 之分，关联要显式 Preload；错误不抛异常走 .Error 字段。</p>
-  </div>
+    <h2 id="l4">第四课 · 分层架构与终极练习 <span class="chip done">已完成 · 2026-12-15 验收</span></h2>
+    <p class="sub">练习落在 code/15-gin-crud/——阶段 6 毕业作品。</p>
 
-  <h3>4. back 对照</h3>
-  <div class="callout back">
-    <b>back 真实代码</b>
-    <p>smb 不直接用 gorm 裸 API，而是套了 gobase 泛型仓储（Insert/FindByWhere...），底层还是 gorm——阶段 7 精读拆洋葱。net_scan 更直接：storage 包里就是 gorm 标准用法（repo_mysql.go 里 json.Marshal 切片存 TEXT 列那个文件——阶段 2 见过的模式），先读它。</p>
-  </div>
-
-  <h3>5. 练习</h3>
-  <div class="callout ex">
-    <b>练习 · code/14-gorm/</b>
-    <ol>
-      <li>sqlite + AutoMigrate 建 Device 表，插入 3 条，打印自增 ID 回填</li>
-      <li>四式全跑：First / Where().Find() / Update / Delete，每步 db.Debug() 看真实 SQL</li>
-      <li>给 Name 加 unique tag，插重复值看 err，用 errors.Is 判 gorm.ErrRecordNotFound</li>
-      <li>查一条不存在的：First 返回 ErrRecordNotFound，errors.Is 验证</li>
-    </ol>
-  </div>
-
-  <h2 id="l4">第四课 · 分层架构与终极练习 <span class="chip todo">讲义就绪 · 未开课</span></h2>
-  <p class="sub">练习落在 code/15-gin-crud/——阶段 6 毕业作品。</p>
-
-  <h3>1. back 的分层地图</h3>
-  <pre><code>cmd/boot.go        入口：组装依赖、启动
+    <h3>1. back 的分层地图</h3>
+    <pre><code>cmd/boot.go        入口：组装依赖、启动
 api/restserver.go  路由注册：gin 分组 → 各 controller
 controller/        参数解析、校验、调 service、统一响应
 service/           业务逻辑、事务、DTO 定义
 repo/              数据访问（smb: 泛型仓储 / net_scan: storage 包）
 model/entity/      struct + 双 tag（阶段 2 精读过的 Site）</code></pre>
-  <p>一次请求的一生：HTTP → 路由匹配 → controller 解参数 → service 干业务 → repo 读写库 → 原路返回 JSON。每层单向依赖，entity 被所有人引用。</p>
-  <div class="callout js">
-    <b>JS 对照</b>
-    <p>≈ 前端分层心智：routes → pages → api/services → store——只是方向从「渲染」换成「数据处理」。</p>
-  </div>
+    <p>一次请求的一生：HTTP → 路由匹配 → controller 解参数 → service 干业务 → repo 读写库 → 原路返回 JSON。每层单向依赖，entity 被所有人引用。</p>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>≈ 前端分层心智：routes → pages → api/services → store——只是方向从「渲染」换成「数据处理」。</p>
+    </div>
 
-  <h3>2. 终极练习：Device 管理迷你服务</h3>
-  <div class="callout ex">
-    <b>code/15-gin-crud/ —— 毕业作品</b>
-    <p>仿 net_scan 分层写完整 CRUD 服务（main.go + handlers.go + storage.go 起步）：</p>
-    <ol>
-      <li>GET /api/devices：列表 + ?q= 模糊查询 + 分页</li>
-      <li>POST /api/devices：BindJSON + 校验 + 落库</li>
-      <li>PATCH /api/devices/:id：部分更新（指针字段 + omitempty——smb DTO 同款技巧）</li>
-      <li>DELETE /api/devices/:id</li>
-      <li>统一错误响应：定义 ErrCode 常量 + 错误码函数（抄 smb errcode 思路）</li>
-      <li>加一个中间件打请求日志（requestID 随机生成塞 header）</li>
-    </ol>
-    <p>验收标准：curl/浏览器全流程走通 + 每层职责清晰（controller 无业务逻辑、service 无 SQL）：</p>
-    <pre><code>curl http://localhost:8080/api/devices            # 列表
+    <h3>2. 终极练习：Device 管理迷你服务</h3>
+    <div class="callout ex">
+      <b>code/15-gin-crud/ —— 毕业作品</b>
+      <p>仿 net_scan 分层写完整 CRUD 服务（main.go + handlers.go + storage.go 起步）：</p>
+      <ol>
+        <li>GET /api/devices：列表 + ?q= 模糊查询 + 分页</li>
+        <li>POST /api/devices：BindJSON + 校验 + 落库</li>
+        <li>PATCH /api/devices/:id：部分更新（指针字段 + omitempty——smb DTO 同款技巧）</li>
+        <li>DELETE /api/devices/:id</li>
+        <li>统一错误响应：定义 ErrCode 常量 + 错误码函数（抄 smb errcode 思路）</li>
+        <li>加一个中间件打请求日志（requestID 随机生成塞 header）</li>
+      </ol>
+      <p>验收标准：curl/浏览器全流程走通 + 每层职责清晰（controller 无业务逻辑、service 无 SQL）：</p>
+      <pre><code>curl http://localhost:8080/api/devices            # 列表
 curl -X POST .../api/devices -d '{"name":"AP9"}'  # 新增
 curl .../api/devices?q=ap                        # 模糊查询
 curl -X PATCH .../api/devices/1 -d '{"name":"AP9x"}'
 curl -X DELETE .../api/devices/1</code></pre>
-  </div>
-  <div class="callout back">
-    <b>back 对照</b>
-    <p>写完后精读对照：net_scan handlers.go ↔ 你的 handlers；smb sitecontroller/siteservice ↔ 你的 service。能说出「它为什么这么分」即阶段 6 结业。</p>
-  </div>
+      <p><b>✅ 验收完成（2026-12-15）</b>——<code>code/15-gin-crud/</code>，<code>go build</code> / <code>go vet</code> 全过。</p>
+      <p><b>实际落地：</b>三文件分层（storage / handlers / main）+ 6 个接口 + 单文件前端（表格/弹窗/分页/批量删/搜索防抖）。</p>
+      <p><b>验收要点（值得记住的做法）：</b></p>
+      <ul>
+        <li><b>分层红线</b>：<code>storage.go</code> 里搜不到 <code>gin</code>，<code>handlers.go</code> 里搜不到 <code>gorm</code>——两个方向都不越界才算分层。</li>
+        <li><b>DTO 与 entity 分离</b>：<code>CreateReq</code> / <code>UpdateReq</code> 独立定义，客户端无法伪造 <code>id</code> 和 <code>created_at</code>。</li>
+        <li><b>PATCH 用指针字段</b>：<code>Price *float64</code>，nil = 没传，分得清「改成 0」和「不修改」——这是 PUT 和 PATCH 的本质差异。</li>
+        <li><b>RowsAffected == 0 → 404</b>：SQL 执行成功但没匹配到行，不是成功，必须单独判。</li>
+        <li><b>唯一冲突返回 409 而非 500</b>：<code>TranslateError: true</code> + <code>errors.Is(err, gorm.ErrDuplicatedKey)</code>。</li>
+        <li><b>ShouldBindJSON 而非 BindJSON</b>：前者只返回 error，响应怎么写由你决定，才能把校验原因告诉前端。</li>
+      </ul>
+      <p><b>遗留（可带到阶段 7）：</b>① LIKE 缺前导 <code>%</code>，只能前缀匹配；② 无 <code>context.Context</code>，失去超时与取消；③ 批量写无事务，中途失败会部分生效；④ 500 类错误把 <code>err.Error()</code> 原样返回前端，生产应改通用文案；⑤ 前端 <code>reloadAfterDelete</code> 的 <code>total - 1</code> 对批量删除不准。</p>
+    </div>
+    <div class="callout back">
+      <b>back 对照</b>
+      <p>写完后精读对照：net_scan handlers.go ↔ 你的 handlers；smb sitecontroller/siteservice ↔ 你的 service。能说出「它为什么这么分」即阶段 6 结业。
+      </p>
+    </div>
 
-  <div class="pager"><a href="stage-5.html">← 阶段 5 · 工程化</a><a href="stage-7.html">阶段 7 · 精读 smb →</a></div>
-  <footer class="colophon">进度源文档：<code>go/学习进度.md</code></footer>
-</main>
+    <div class="pager"><a href="stage-5.html">← 阶段 5 · 工程化</a><a href="stage-7.html">阶段 7 · 精读 smb →</a></div>
+    <footer class="colophon">进度源文档：<code>go/学习进度.md</code></footer>
+  </main>
 </body>
+
 </html>

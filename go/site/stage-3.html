@@ -46,8 +46,8 @@
         </details>
       </li>
       <li>
-        <details open>
-          <summary><a class="active" href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st doing">进行中</em></summary>
+        <details>
+          <summary><a href="stage-3.html">阶段 3 · 方法接口与错误处理</a><em class="st done">已完成</em></summary>
           <ul class="sub">
             <li><a href="stage-3.html#checklist">章节清单</a></li>
             <li><a href="stage-3.html#l1">第一课 · 方法与组合</a></li>
@@ -59,7 +59,7 @@
       </li>
       <li>
         <details>
-          <summary><a href="stage-4.html">阶段 4 · 并发</a></summary>
+          <summary><a href="stage-4.html">阶段 4 · 并发</a><em class="st done">已完成</em></summary>
           <ul class="sub">
             <li><a href="stage-4.html#checklist">章节清单</a></li>
             <li><a href="stage-4.html#l1">第一课 · goroutine 与 channel</a></li>
@@ -69,7 +69,7 @@
       </li>
       <li>
         <details>
-          <summary><a href="stage-5.html">阶段 5 · 工程化</a></summary>
+          <summary><a href="stage-5.html">阶段 5 · 工程化</a><em class="st done">已完成</em></summary>
           <ul class="sub">
             <li><a href="stage-5.html#checklist">章节清单</a></li>
             <li><a href="stage-5.html#l1">第一课 · 包·模块·文件</a></li>
@@ -79,7 +79,7 @@
       </li>
       <li>
         <details>
-          <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a></summary>
+          <summary><a href="stage-6.html">阶段 6 · Web 后台实战</a><em class="st done">已完成</em></summary>
           <ul class="sub">
             <li><a href="stage-6.html#checklist">章节清单</a></li>
             <li><a href="stage-6.html#l1">第一课 · net/http 裸写</a></li>
@@ -90,10 +90,11 @@
         </details>
       </li>
       <li>
-        <details>
-          <summary><a href="stage-7.html">阶段 7 · 精读 smb</a></summary>
+        <details open>
+          <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
           <ul class="sub">
             <li><a href="stage-7.html#checklist">章节清单</a></li>
+            <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
             <li><a href="stage-7.html#l1">第一课 · fx 依赖注入</a></li>
             <li><a href="stage-7.html#l2">第二课 · 泛型仓储精读</a></li>
             <li><a href="stage-7.html#l3">第三课 · casbin 与 MQTT</a></li>
@@ -105,7 +106,7 @@
   </nav>
   <main>
     <h1>阶段 3 · 方法、接口与错误处理</h1>
-    <p class="sub">目标：掌握 back 项目最核心的三大代码模式：struct 方法、接口、<code>if err != nil</code>。<span class="chip doing">进行中</span>
+    <p class="sub">目标：掌握 back 项目最核心的三大代码模式：struct 方法、接口、<code>if err != nil</code>。<span class="chip done">已完成 · 2026-10-08 结业</span>
     </p>
 
     <h2 id="checklist">章节 checklist</h2>
@@ -119,10 +120,12 @@
           边界</span></li>
       <li class="done">继承≈组合（ch30）：嵌入 struct<span class="note">2026-09-14 验收嵌入 struct：字段/方法双提升可读写 + 遮蔽 + 方向性（外摸内 ✓ 内摸外
           ✗）；嵌入 interface 待接口课后收口</span></li>
-      <li class="todo">泛型（ch24）：<code>[T any]</code>、约束</li>
+      <li class="done">泛型（ch24）：<code>[T any]</code>、约束<span class="note">2026-10-08 验收：Map[T,U
+          any]/Filter[T]/Contains[comparable] + Device 切片跑通 + any 约束编译错误实验</span></li>
       <li class="done">错误处理（ch25）：error 接口、自定义错误、errors.Is/As<span class="note">2026-09-28 验收：自定义错误 + 三层包装链 + Is/As 双判定
           + %v 断链对比（panic 栈留存）+ 思考题</span></li>
-      <li class="todo">正则表达式（ch28）</li>
+      <li class="done">正则表达式（ch28）<span class="note">2026-10-08 验收：MustCompile + MatchString + FindStringSubmatch
+          提取年月日捕获组</span></li>
     </ul>
 
     <h2>JS 对照重点</h2>
@@ -163,7 +166,8 @@ c.JSON(http.StatusOK, result)</code></pre>
     <div class="callout ex">
       <b>练习</b>
       <p><code>code/06-method-interface/</code>（方法双接收者 + 接口实现 + 类型断言）· <code>code/07-error/</code>（自定义错误、错误链）·
-        <code>code/08-generics/</code>（泛型 Map/Filter/Contains + regexp）—— 编号沿用 00~05 序列</p>
+        <code>code/08-generics/</code>（泛型 Map/Filter/Contains + regexp）—— 编号沿用 00~05 序列
+      </p>
     </div>
 
     <h2 id="l1">第一课 · 方法与组合 <span class="chip done">已完成 · 2026-09-14 验收</span></h2>
@@ -275,11 +279,13 @@ func main() {
     <p>四个关键认知：</p>
     <ul>
       <li><b>匿不匿名差之千里</b>：写成 <code>Extra Base</code>（起名字）后，<code>d.ID</code>、<code>d.Describe()</code> 全部失效，必须
-        <code>d.Extra.ID</code>——只有匿名嵌入才有提升。</li>
+        <code>d.Extra.ID</code>——只有匿名嵌入才有提升。
+      </li>
       <li><b>遮蔽 ≠ 重写</b>：外层同名方法只是盖住内层，两个方法同时活着，<code>d.Base.Describe()</code> 随时能调内层版；没有 super 关键字。</li>
       <li><b>方向性</b>：外层方法摸内层提升字段天经地义；内层方法摸外层字段编译不过——Base 的世界里没有 Name。<b>嵌入是 has-a（拥有），不是 is-a（继承）</b>。</li>
       <li>runoob ch30 叫「继承」，本质是组合：<code>d.Describe()</code> 被糖译成
-        <code>d.Base.Describe()</code>。没有父类、没有多态链——需要多态用接口（下节课）。</li>
+        <code>d.Base.Describe()</code>。没有父类、没有多态链——需要多态用接口（下节课）。
+      </li>
     </ul>
 
     <h3>5. back 真实代码</h3>
@@ -303,7 +309,8 @@ type AP struct {                   // ap.go —— AP/Group/Allowlist... 全都�
     MAC string
 }</code></pre>
       <p>辨析：site.go 的 <code>Address SiteAddress gorm:"embedded"</code> 是<b>命名字段 + gorm 标签</b>（数据库层拍平列），语言层仍要
-        <code>site.Address.City</code> 两级访问——与本课的匿名嵌入撞脸不撞机制。</p>
+        <code>site.Address.City</code> 两级访问——与本课的匿名嵌入撞脸不撞机制。
+      </p>
     </div>
 
     <h3>6. 练习（方法部分 · 已全部验收）</h3>
@@ -316,7 +323,8 @@ type AP struct {                   // ap.go —— AP/Group/Allowlist... 全都�
             显式调内层、方向性验证</span></li>
       </ol>
       <p>破坏性实验（加深选做）：a) 把 Base 改成 <code>Extra Base</code> 看提升失效报什么错；b) 把 String() 改指针接收者，看 Println(d) 退化为
-        <code>{phone}</code>。</p>
+        <code>{phone}</code>。
+      </p>
     </div>
 
     <h2 id="l2">第二课 · 接口与类型断言 <span class="chip done">已完成 · 2026-09-16 验收</span></h2>
@@ -381,7 +389,8 @@ default:
     fmt.Println("其他")
 }</code></pre>
     <p><b>comma-ok 三兄弟</b>（同一套「值 + 真相」双返回值格式）：map 判存在 <code>v, ok := m[k]</code>（阶段 2 已学）、类型断言
-      <code>v, ok := x.(T)</code>（本课）、channel 接收 <code>v, ok := &lt;-ch</code>（阶段 4）。学会一个等于学会三个。</p>
+      <code>v, ok := x.(T)</code>（本课）、channel 接收 <code>v, ok := &lt;-ch</code>（阶段 4）。学会一个等于学会三个。
+    </p>
 
     <h3>4. JS 对照</h3>
     <div class="callout js">
@@ -481,6 +490,59 @@ func main() {
         是「带类型的断言」</b>——沿链找出目标类型并取出（comma-ok 的错误版）；③ <b>errors.Is
         比身份</b>——适合哨兵错误（<code>var ErrNotFound = errors.New(...)</code> 单一实例比较）。</p>
 
+    <h3>2a. 错误处理 API 速查（errors 包 + fmt）</h3>
+    <table class="tbl">
+      <tr><th>API</th><th>作用</th><th>用法</th><th>坑</th></tr>
+      <tr>
+        <td><code>errors.New("msg")</code></td>
+        <td>创建一个最简单的错误</td>
+        <td><code>var ErrNotFound = errors.New("not found")</code></td>
+        <td>每次调用都返回<b>新对象</b>，两个 <code>errors.New("x")</code> 互不相等；想当哨兵错误就定义成包级变量只创建一次</td>
+      </tr>
+      <tr>
+        <td><code>fmt.Errorf("... %w", err)</code></td>
+        <td>包装错误，<b>保留错误链</b></td>
+        <td><code>fmt.Errorf("load site: %w", err)</code></td>
+        <td>只有 <code>%w</code> 能保留链；一个 format 里可以有多个 <code>%w</code>（Go 1.20+）</td>
+      </tr>
+      <tr>
+        <td><code>fmt.Errorf("... %v", err)</code></td>
+        <td>只把错误文字拼进消息</td>
+        <td><code>fmt.Errorf("load site: %v", err)</code></td>
+        <td><b>断链</b>：字符串一模一样，但 <code>errors.Is</code> / <code>errors.As</code> 全部失效（你做过这个对比实验）</td>
+      </tr>
+      <tr>
+        <td><code>errors.Is(err, target)</code></td>
+        <td>沿链判断「有没有这个错误」</td>
+        <td><code>errors.Is(err, ErrNotFound)</code> → bool</td>
+        <td>比的是<b>身份/值相等</b>，适合哨兵错误；不要用 <code>err == target</code>（包装后就断了）</td>
+      </tr>
+      <tr>
+        <td><code>errors.As(err, &amp;target)</code></td>
+        <td>沿链判断「有没有这种类型」并<b>取出</b></td>
+        <td><code>var nf *NotFoundError<br>errors.As(err, &amp;nf)</code> → bool</td>
+        <td>第二个参数<b>必须是指针的指针</b>（<code>&amp;nf</code> 而 nf 本身是 <code>*T</code>）；类型不匹配返回 false，不 panic</td>
+      </tr>
+      <tr>
+        <td><code>errors.Unwrap(err)</code></td>
+        <td>手动拆一层包装</td>
+        <td>返回内层 error，没有则 nil</td>
+        <td>日常几乎不用——Is/As 会自动沿链拆</td>
+      </tr>
+      <tr>
+        <td><code>errors.Join(err1, err2)</code></td>
+        <td>把多个错误合成一个（Go 1.20+）</td>
+        <td><code>errors.Join(closeErr, flushErr)</code></td>
+        <td>合成后用 <code>Is</code> 判断任一成立即 true，但 <code>err.Error()</code> 是多行文本</td>
+      </tr>
+    </table>
+    <p><b>怎么选 Is 还是 As</b>：</p>
+    <table class="tbl">
+      <tr><th>问自己</th><th>用哪个</th><th>典型场景</th></tr>
+      <tr><td>「是不是<b>那一个</b>错误？」</td><td><code>errors.Is</code></td><td>查库没找到 → <code>ErrNotFound</code> → 返回 404</td></tr>
+      <tr><td>「是不是<b>那一类</b>错误？我要读它的字段」</td><td><code>errors.As</code></td><td>校验错误里要取出 <code>Field</code> 名告诉前端</td></tr>
+    </table>
+
     <h3>3. JS 对照</h3>
     <div class="callout js">
       <b>JS 对照</b>
@@ -510,17 +572,17 @@ func (e ErrCode) Error() string {          // 挂上 Error() → ErrCode 就是 
 
     <h3>5. 练习</h3>
     <div class="callout ex">
-    <b>练习 · code/07-error/</b> <span class="chip done">已验收 2026-09-28</span>
-    <ol>
-      <li>自定义错误：type NotFoundError struct{...} 挂 Error() 方法 ✅</li>
-      <li>错误链：fmt.Errorf("load: %w", err) 包装后用 errors.Is / errors.As 判定 ✅</li>
-      <li>模拟分层：f1 返回包装错误 → f2 再包 → main 里 As 取出最底层读字段 ✅</li>
-      <li>断链对比：把 %w 换成 %v 跑一遍，看 Is/As 是否全部失效 ✅（As=false + nil 指针 panic 栈留存）</li>
-      <li>思考题：为什么 Go 不把 err 设计成 throw 异常？✅（业务流程 vs bug、值可组合 vs 控制流 + 补：并发安全）</li>
-    </ol>
-  </div>
+      <b>练习 · code/07-error/</b> <span class="chip done">已验收 2026-09-28</span>
+      <ol>
+        <li>自定义错误：type NotFoundError struct{...} 挂 Error() 方法 ✅</li>
+        <li>错误链：fmt.Errorf("load: %w", err) 包装后用 errors.Is / errors.As 判定 ✅</li>
+        <li>模拟分层：f1 返回包装错误 → f2 再包 → main 里 As 取出最底层读字段 ✅</li>
+        <li>断链对比：把 %w 换成 %v 跑一遍，看 Is/As 是否全部失效 ✅（As=false + nil 指针 panic 栈留存）</li>
+        <li>思考题：为什么 Go 不把 err 设计成 throw 异常？✅（业务流程 vs bug、值可组合 vs 控制流 + 补：并发安全）</li>
+      </ol>
+    </div>
 
-    <h2 id="l4">第四课 · 泛型 + 递归 + 正则 <span class="chip todo">讲义就绪 · 未开课</span></h2>
+    <h2 id="l4">第四课 · 泛型 + 递归 + 正则 <span class="chip done">已完成 · 2026-10-08 验收</span></h2>
     <p class="sub">覆盖 ch24（泛型）、ch21（递归）、ch28（正则）。练习落在 code/08-generics/。</p>
 
     <h3>1. 泛型：类型参数（完整版）</h3>
@@ -563,17 +625,189 @@ func main() {
       断言（运行时才炸），泛型把「一份逻辑多种类型」拿到编译期——<code>Map(devices, f)</code> 传错回调参数类型编译期就报。<b>易踩坑</b>：泛型不是日常工具——基础库（如 gobase）用它，业务代码
       90% 场景具体类型就够。</p>
 
+    <h4>1a. 泛型函数签名逐部分拆解</h4>
+    <p>以 <code>func Map[T, U any](in []T, f func(T) U) []U</code> 为例：</p>
+    <table class="grid">
+      <tr>
+        <th>部分</th>
+        <th>代码</th>
+        <th>含义</th>
+      </tr>
+      <tr>
+        <td>类型参数列表</td>
+        <td><code>[T, U any]</code></td>
+        <td>调用时才决定 T、U 是什么类型。<code>any</code> 是约束（constraint），等价于
+          <code>interface{}</code>，表示"什么类型都行"。<code>[T, U any]</code> 是 <code>[T any, U any]</code> 的简写。
+        </td>
+      </tr>
+      <tr>
+        <td>参数 1</td>
+        <td><code>in []T</code></td>
+        <td>元素类型为 T 的切片。<code>in</code> 是形式参数名，随便取（<code>in</code>、<code>xs</code>、<code>arr</code> 都行），不影响功能。</td>
+      </tr>
+      <tr>
+        <td>参数 2</td>
+        <td><code>f func(T) U</code></td>
+        <td>一个<b>函数类型的参数</b>：入参 T（一个输入元素），返回 U（一个输出元素）。相当于 JS <code>map</code> 的回调函数。</td>
+      </tr>
+      <tr>
+        <td>返回值</td>
+        <td><code>[]U</code></td>
+        <td>元素类型为 U 的切片。</td>
+      </tr>
+    </table>
+    <pre><code>devices := []Device{{Name: "phone", APCount: 1}, {Name: "pc", APCount: 3}}
+
+// 调用时编译器推断：T=Device, U=string（不需要显式写 [Device, string]）
+names := Map(devices, func(d Device) string {
+    return d.Name
+})
+//         └──────┘  └────────────────────────┘
+//           T=Device     f: func(Device) string
+//                                        U=string
+// 结果：names = []string{"phone", "pc"}</code></pre>
+    <p>一句话：<code>[T, U any]</code> 声明"两个类型参数啥都行"，<code>func(T) U</code> 声明"回调把 T 变成 U"，整个函数把 <code>[]T</code> 变成
+      <code>[]U</code>——<b>类型待定，逻辑写死</b>。
+    </p>
+    <p><b>不支持链式调用</b>：Go 泛型函数是独立函数不是方法，不能 <code>xs.Map(f).Filter(g)</code>，要嵌套写 <code>Filter(Map(xs, f), g)</code>。</p>
+
     <h3>2. 递归（ch21）与正则（ch28）</h3>
     <pre><code>func factorial(n int) int {        // 递归与 JS 无差异（无尾递归优化，深递归炸栈）
     if n &lt;= 1 { return 1 }          // 终止条件必须有，否则无限递归 panic
     return n * factorial(n-1)
 }
-fmt.Println(factorial(5))          // 120
+fmt.Println(factorial(5))          // 120</code></pre>
 
-re := regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})$`)   // Must* 失败直接 panic，用于启动期
-fmt.Println(re.MatchString("2026-09-09"))               // true
-m := re.FindStringSubmatch("2026-09-09")                // 捕获组：整个匹配 + 各组
-fmt.Println(m[1], m[2], m[3])                           // 2026 09 09</code></pre>
+    <h4>2a. 正则：编译 + 匹配 + 提取捕获组</h4>
+    <pre><code>import "regexp"
+
+// ① 编译正则：把字符串解析成 *Regexp 对象，后续可反复复用
+re := regexp.MustCompile(`^(\d{4})-(\d{2})-(\d{2})$`)
+
+// ② MatchString：只判断 yes/no，返回 bool
+fmt.Println(re.MatchString("2026-09-09"))  // true
+fmt.Println(re.MatchString("hello"))       // false
+
+// ③ FindStringSubmatch：不仅判断，还把捕获组掏出来，返回 []string
+m := re.FindStringSubmatch("2026-09-09")
+//  m[0] = "2026-09-09"  ← 完整匹配
+//  m[1] = "2026"        ← 第1个捕获组（年）
+//  m[2] = "09"          ← 第2个捕获组（月）
+//  m[3] = "09"          ← 第3个捕获组（日）
+fmt.Println(m[1], m[2], m[3])               // 2026 09 09
+
+re.FindStringSubmatch("hello")              // nil —— 不匹配时返回 nil</code></pre>
+
+    <h4>2b. 正则符号逐个拆解</h4>
+    <p>以 <code>^(\d{4})-(\d{2})-(\d{2})$</code> 为例：</p>
+    <table class="grid">
+      <tr>
+        <th>符号</th>
+        <th>含义</th>
+        <th>JS 对应</th>
+      </tr>
+      <tr>
+        <td><code>^</code></td>
+        <td><b>行首锚定</b>——必须从头匹配，前面不许有其他字符</td>
+        <td>同 JS <code>^</code></td>
+      </tr>
+      <tr>
+        <td><code>$</code></td>
+        <td><b>行尾锚定</b>——必须到尾结束，后面不许有其他字符</td>
+        <td>同 JS <code>$</code></td>
+      </tr>
+      <tr>
+        <td><code>(</code> <code>)</code></td>
+        <td><b>捕获组</b>括号——括起来的部分被提取到 m[1]、m[2]…</td>
+        <td>同 JS <code>()</code></td>
+      </tr>
+      <tr>
+        <td><code>\d</code></td>
+        <td>数字字符（digit），等价于 <code>[0-9]</code></td>
+        <td>同 JS <code>\d</code></td>
+      </tr>
+      <tr>
+        <td><code>{4}</code></td>
+        <td>重复 4 次——<code>\d{4}</code> = 恰好 4 位数字</td>
+        <td>同 JS <code>{4}</code></td>
+      </tr>
+      <tr>
+        <td><code>-</code></td>
+        <td>字面连字符（在 <code>[]</code> 外不特殊，就是普通字符）</td>
+        <td>同 JS <code>-</code></td>
+      </tr>
+    </table>
+    <p><b>没有 <code>^$</code> 时</b>：<code>FindStringSubmatch("abc2026-09-09xyz")</code> 会匹配成功（中间找到就行）。
+      <b>有 <code>^$</code> 时</b>：要求整个字符串恰好是"年-月-日"格式，前后多一个字符就 nil。
+    </p>
+
+    <h4>2c. MustCompile vs Compile</h4>
+    <p>正则引擎要把字符串解析成内部状态机（NFA），每次匹配都解析一遍性能很差，所以<b>先编译一次、后续复用</b>。</p>
+    <table class="grid">
+      <tr>
+        <th></th>
+        <th><code>MustCompile</code></th>
+        <th><code>Compile</code></th>
+      </tr>
+      <tr>
+        <td>签名</td>
+        <td><code>func MustCompile(str string) *Regexp</code></td>
+        <td><code>func Compile(str string) (*Regexp, error)</code></td>
+      </tr>
+      <tr>
+        <td>出错时</td>
+        <td><b>panic</b>（程序崩溃）</td>
+        <td><b>返回 error</b>，你处理</td>
+      </tr>
+      <tr>
+        <td>适用场景</td>
+        <td>正则写死在代码里（字面量）</td>
+        <td>正则来自用户输入 / 动态拼接</td>
+      </tr>
+    </table>
+    <p>工程惯例：字面量正则用 <code>MustCompile</code>——如果括号没配对，那是<b>写代码时的 bug</b>，应该在开发阶段就 panic 暴露，而不是等运行时静默返回 error。Go 的
+      <code>Must*</code> 前缀函数（<code>regexp.MustCompile</code>、<code>template.Must</code>）都是这个思路：<b>出错就炸，早炸早修</b>。
+    </p>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>JS 不需要手动编译：<code>const re = /^(\d{4})-(\d{2})-(\d{2})$/</code> 字面量语法，引擎自动处理。Go 没有正则字面量，必须用
+        <code>regexp.MustCompile(字符串)</code> 这一步。
+      </p>
+      <p><b>易踩坑</b>：Go 用<b>反引号原始字符串</b> <code>`\d{4}`</code>，反斜杠保持原意；如果用双引号 <code>"\\d{4}"</code> 需双重转义。从 JS 迁移正则时，把
+        <code>/.../ </code> 改成 <code>`...`</code> 包裹传入 <code>MustCompile</code> 即可。
+      </p>
+    </div>
+
+    <h4>2d. MatchString vs FindStringSubmatch</h4>
+    <table class="grid">
+      <tr>
+        <th></th>
+        <th><code>MatchString</code></th>
+        <th><code>FindStringSubmatch</code></th>
+      </tr>
+      <tr>
+        <td>返回</td>
+        <td><code>bool</code></td>
+        <td><code>[]string</code></td>
+      </tr>
+      <tr>
+        <td>问的问题</td>
+        <td>"匹不匹配？"</td>
+        <td>"匹配了什么？提取捕获组"</td>
+      </tr>
+      <tr>
+        <td>不匹配时</td>
+        <td><code>false</code></td>
+        <td><code>nil</code></td>
+      </tr>
+      <tr>
+        <td>用途</td>
+        <td>只验证格式（如校验用户名 <code>^[A-Za-z0-9_.-]{3,32}$</code>）</td>
+        <td>提取具体内容（如从日期提取年月日）</td>
+      </tr>
+    </table>
+    <p>一句话：<code>MatchString</code> 是 <code>FindStringSubmatch</code> 的"只取布尔"版——只要 yes/no 用前者，要提取内容用后者。</p>
+
     <p>正则注意：Go 用 RE2 引擎——<b>不支持反向引用/环视</b>（\1、(?=...)），但保证线性时间（不会灾难性回溯）。从 JS 迁移正则先查这条。</p>
 
     <h3>3. back 真实代码</h3>
@@ -592,14 +826,14 @@ fmt.Println(m[1], m[2], m[3])                           // 2026 09 09</code></pr
 
     <h3>4. 练习</h3>
     <div class="callout ex">
-      <b>练习 · code/08-generics/</b>
+      <b>练习 · code/08-generics/</b> <span class="chip done">已验收 2026-10-08</span>
       <ol>
-        <li>实现泛型 Map[T,U] 和 Filter[T]，用 Device 切片跑通</li>
-        <li>comparable 约束：泛型 Contains[T comparable]([]T, T) bool</li>
-        <li>regexp 匹配日期 + 提取捕获组（年/月/日分别取出）</li>
-        <li>选做：给 Contains 换 any 约束试试 ==，看编译报什么错——体会约束的作用</li>
+        <li>实现泛型 Map[T,U] 和 Filter[T]，用 Device 切片跑通 ✅（Map 两种用法：Device→string、Device→int）</li>
+        <li>comparable 约束：泛型 Contains[T comparable]([]T, T) bool ✅</li>
+        <li>regexp 匹配日期 + 提取捕获组（年/月/日分别取出）✅</li>
+        <li>选做：给 Contains 换 any 约束试试 ==，看编译报什么错 ✅（编译错误原文 + 中文解释留存）</li>
       </ol>
-      <p>完成 = 阶段 3 结业，进入并发。</p>
+      <p>完成 = 阶段 3 结业，进入并发。 ✅</p>
     </div>
 
     <div class="pager"><a href="stage-2.html">← 阶段 2 · 核心数据结构</a><a href="stage-4.html">阶段 4 · 并发 →</a></div>
