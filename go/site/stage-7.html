@@ -91,7 +91,7 @@
       </li>
       <li>
         <details open>
-          <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st doing">进行中</em></summary>
+          <summary><a class="active" href="stage-7.html">阶段 7 · 精读 smb</a><em class="st done">已完成</em></summary>
           <ul class="sub">
             <li><a href="stage-7.html#checklist">章节清单</a></li>
             <li><a href="stage-7.html#supp">补充 · 多仓库版本管理</a></li>
@@ -106,16 +106,16 @@
   </nav>
   <main>
     <h1>阶段 7（进阶选修）· 读懂 smb 的全部机关</h1>
-    <p class="sub">目标：smb 达到「能改需求」水平。前置：阶段 6 完成。<span class="chip doing">进行中</span></p>
+    <p class="sub">目标：smb 达到「能改需求」水平。前置：阶段 6 完成。<span class="chip done">已完成 · 2026-12-23 结业</span></p>
 
     <h2 id="checklist">checklist</h2>
     <ul class="tasks">
-      <li class="todo">uber/fx 依赖注入：为什么 boot.go 里全是 <code>container.Add(...)</code>、<code>fx.Invoke</code></li>
-      <li class="todo">gobase quickstart 启动框架：<code>modules/quick-start/di.go</code></li>
-      <li class="todo">泛型仓储细节：<code>PostgreSqlDB[T]</code> 的 Insert/FindByWhere 等</li>
-      <li class="todo">casbin 权限模型：RBAC 在 smb 里怎么落地</li>
-      <li class="todo">MQTT：smb 的 <code>apiac</code> HTTP-over-MQTT 代理</li>
-      <li class="todo">毕业精读：挑一个完整功能（如 Site 更新），从路由到数据库逐行讲透</li>
+      <li class="done">uber/fx 依赖注入：为什么 boot.go 里全是 <code>container.Add(...)</code>、<code>fx.Invoke</code><span class="note">2026-12-22 验收：code/16-fx 五步全过（自动装配 / 缺依赖 / 依赖环 / Module / fx.In）</span></li>
+      <li class="done">gobase quickstart 启动框架：<code>modules/quick-start/di.go</code><span class="note">2026-12-23 结业精读：di.DI 全局单例版（init 装 log 模块）+ <code>fx.Annotate(..., fx.As(接口))</code> 双接口 AppName</span></li>
+      <li class="done">泛型仓储细节：<code>PostgreSqlDB[T]</code> 的 Insert/FindByWhere 等<span class="note">2026-12-22 验收：code/16-repo 任务 5/5——Store[T] 服务 Device/Site 双实体 + 白名单验证</span></li>
+      <li class="done">casbin 权限模型：RBAC 在 smb 里怎么落地<span class="note">2026-12-23 验收：model.conf p/p2/p3 + EnableEnforce(false) 分工 + g 策略读写 + RolesForScope 继承</span></li>
+      <li class="done">MQTT：smb 的 <code>apiac</code> HTTP-over-MQTT 代理<span class="note">2026-12-23 验收：apiac 路由 → topic 约定 → SID + Redis BLPop 配对 → subscriber 回程</span></li>
+      <li class="done">毕业精读：挑一个完整功能（如 Site 更新），从路由到数据库逐行讲透<span class="note">2026-12-23 验收：PATCH /api/v1/sites/{site_id} 全链路 6 步 + AC 绑定状态机 + 异步副作用 4 题作答</span></li>
     </ul>
 
     <h2>JS 对照重点</h2>
@@ -249,7 +249,7 @@ go work use ./gobase ./smb ./svac ./vac ./csp ./net_scan</code></pre>
       <p>子目录自己的 go.work 优先级更高。<code>svac/go.work</code> 存在时，在 svac 里跑命令用的是它（只 use 了 gobase），不是 back 根目录那个。要么删掉子目录的，要么接受这个覆盖。</p>
     </div>
 
-    <h2 id="l1">第一课 · uber/fx 依赖注入 <span class="chip todo">讲义就绪 · 未开课</span></h2>
+    <h2 id="l1">第一课 · uber/fx 依赖注入 <span class="chip done">已完成 · 2026-12-22 验收</span></h2>
     <p class="sub">读懂 boot.go 里的 container.Add / fx.Invoke。</p>
 
     <pre><code>// smb boot.go 原文骨架（cmd/boot.go:33——13 个 Module 的总装清单）
@@ -277,80 +277,1792 @@ func main() {
         return nil
     })
 }</code></pre>
-    <p>fx 核心两件事：① 扫描所有 Module 声明的「提供者」（构造函数，如 <code>NewPostgreSqlDB[T]</code>）；② 按参数类型自动连线组装——service 需要 repo 就自动递归构造
-      repo 需要的 db，缺依赖/循环依赖<b>启动时就报错</b>（不是运行时才炸）。相当于一个自动 new 的总装车间。</p>
-    <p><b>没有 DI 的世界你早就见过</b>：net_scan 的 main.go 就是手动 DI——<code>storage.InitDB(cfg)</code> →
-      <code>api.RegisterRoutes(r)</code>，每层依赖自己传。项目小这么写最直白（所以 net_scan 好读）；smb 有 30+ controller、几十个 service 手动穿针引线会疯，fx
-      把「谁需要谁」从 main 挪到各模块的 di.go 里声明。</p>
+    <h3>1. 先看痛点：没有 DI 的世界</h3>
+    <p>net_scan 就是手动 DI（依赖注入），三层写下来很直白：</p>
+    <pre><code>// net_scan 风格：谁用谁，自己 new
+db := storage.InitDB(cfg)          // 第一层：数据库
+repo := storage.NewRepository(db)  // 第二层：仓储，要 db
+handler := api.NewHandler(repo)    // 第三层：处理器，要 repo
+r := gin.Default()
+api.RegisterRoutes(r, handler)     // 最后手动接线</code></pre>
+    <p>项目小这么写最清楚——<b>所有依赖关系一眼看完</b>，所以 net_scan 好读。但 smb 有 30+ controller、几十个 service、十几种基础设施，手动穿针引线会变成这样：
+    </p>
+    <pre><code>db := pgsql.NewPGSQL(cfg)
+redis := redis.NewClient(cfg)
+siteRepo := postgrerepo.NewSiteRepo(db)
+deviceRepo := postgrerepo.NewDeviceRepo(db)
+siteService := service.NewSiteService(siteRepo, redis)
+deviceService := service.NewDeviceService(deviceRepo, siteService, redis)
+siteCtrl := controller.NewSiteController(siteService)
+deviceCtrl := controller.NewDeviceController(deviceService, siteService)
+// ...还有 28 个 controller，改一个构造参数就要改这里</code></pre>
+    <p>问题不在于写得多，而在于：<b>任何一个构造函数加参数，main 就得跟着改；谁依赖谁散落在几十行 new 里，看不出结构。</b></p>
+
+    <h3>2. fx 的三件套</h3>
+    <table class="tbl">
+      <tr>
+        <th>API</th>
+        <th>说什么</th>
+        <th>JS 近似</th>
+      </tr>
+      <tr>
+        <td><code>fx.Provide(NewXxx)</code></td>
+        <td>「我提供 Xxx，需要什么看构造函数的参数」</td>
+        <td>注册一个 Provider</td>
+      </tr>
+      <tr>
+        <td><code>fx.Invoke(fn)</code></td>
+        <td>「我要用这些类型，你按类型给我」</td>
+        <td>注入后执行的回调</td>
+      </tr>
+      <tr>
+        <td><code>fx.Module("名字", ...)</code></td>
+        <td>把一组 Provide 打包成一个模块</td>
+        <td>一个 Module / feature 目录</td>
+      </tr>
+    </table>
+    <p><b>关键点</b>：fx 看图连线——它读每个构造函数的<b>参数类型</b>，去找谁 Provide 了这个类型，递归往下构造。缺依赖、循环依赖，<b>启动时</b>就报错，不用等运行时。</p>
+
+    <h3>3. 最小的 Module 只有 5 行</h3>
+    <pre><code>// gobase/modules/pgsql/di.go:53 —— 完整原文
+func Module() fx.Option {
+    return fx.Module("pgsql",
+        fx.Provide(NewPGSQL),      // 只声明：我负责造 NewPGSQL 返回的东西
+    )
+}</code></pre>
+    <p>就这么多。它没说「谁要用我」，也没说「我要连哪个库」——这些全在 <code>NewPGSQL</code> 的签名里：</p>
+    <pre><code>// gobase/modules/pgsql/di.go:25
+func NewPGSQL(params PGSQLParams) PGSQLResults {
+    DSN := fmt.Sprintf("host=%s user=%s ...", params.PGSQL.GetIPs(), ...)
+    db, err := gorm.Open(postgres.Open(DSN), &amp;gorm.Config{})
+    ...
+}</code></pre>
+    <p><b>参数 = 我要什么，返回值 = 我给什么</b>。fx 只看这两样，函数体里做什么它不关心。</p>
+
+    <h3>4. di.DI 只是 40 行薄壳</h3>
+    <p>smb 用的是 gobase 封装的 <code>*di.DI</code>，别被名字唬住，整个文件就 40 行：</p>
+    <pre><code>// gobase/pkg/di/di.go
+type DI struct {
+    items []fx.Option                    // 就是攒 fx.Option 的容器
+}
+
+func (d *DI) Add(opts ...fx.Option) {
+    d.items = append(d.items, opts...)   // 收
+}
+
+func (d *DI) Start() {
+    d.common()
+    fx.New(d.items...).Start(context.Background())   // 放：交给真正的 fx
+}
+
+func (d *DI) Run() {
+    d.common()
+    fx.New(d.items...).Run()
+}
+
+func (d *DI) common() {                  // 攒完后统一加：日志、错误钩子、启动前校验
+    d.items = append(d.items, fx.NopLogger)
+    d.items = append(d.items, fx.ErrorHook(&amp;ErrorHook{}))
+    err := fx.ValidateApp(d.items...)     // ← 依赖不全时，这里就能发现
+    if err != nil {
+        fmt.Println(err)
+    }
+}</code></pre>
+    <p>所以 <code>container.Add(xxx.Module())</code> = 把 <code>fx.Option</code> 塞进切片；最后 <code>Launch()</code> 里才真正 <code>fx.New(...).Run()</code>。gobase 加的这层壳，价值在于统一日志、统一错误钩子、以及启动前的 <code>ValidateApp</code>。</p>
+
+    <h3>5. boot.go：13 个 Module 的总装清单</h3>
+    <pre><code>// smb_server/cmd/boot.go:35-47（完整 13 行，不是节选）
+container.Add(health.Module())        // 健康检查
+container.Add(mqttsub.Module())       // MQTT 订阅（设备上报）
+container.Add(mqtt.Module())          // MQTT 客户端
+container.Add(acbind.Module())        // 账号绑定
+container.Add(redis.NormalModule())   // Redis
+container.Add(pgsql.Module())         // PostgreSQL
+container.Add(redisrepo.Module())     // Redis 仓储
+container.Add(postgrerepo.Module())   // PG 仓储（泛型）
+container.Add(config.Module())        // 配置
+container.Add(security.Module())      // 鉴权
+container.Add(api.Module())           // HTTP 路由
+container.Add(service.Module())       // 业务层
+container.Add(controller.Module())    // 控制器层</code></pre>
+    <p><b>顺序不需要你操心</b>：虽然 pgsql 写在 redis 后面，但 controller 依赖 service、service 依赖 repo、repo 依赖 pgsql——fx 会自己算拓扑顺序，先造 db 再造 repo，最后造 controller。<b>这 13 行只是「有哪些能力」，不是「执行顺序」。</b></p>
+
+    <h3>6. fx.In：参数太多时打包成一个对象</h3>
+    <pre><code>// smb_server/cmd/boot.go:49-68
+container.Add(fx.Invoke(func(
+    params StartupParams,                  // ← 用参数对象，而不是平铺 4 个参数
+    rest *api.RestServer,
+    offlineServer *offline.OfflineService,
+    swOfflineServer *offlineswitch.SwitchService,
+) {
+    offlineServer.Start()
+    swOfflineServer.Start()
+    go params.Start()
+    rest.Start()
+}))
+
+// 参数对象：嵌入 fx.In 告诉 fx「请帮我把字段填满」
+type StartupParams struct {
+    fx.In
+    Subscriber *mqttsub.Subscriber        // fx 会去找谁 Provide 了 *mqttsub.Subscriber
+}</code></pre>
+    <p><code>fx.In</code> 是个标记结构体（零字段），嵌进去就表示「这个 struct 的参数请自动注入」。好处是：<b>将来再加依赖，只改 struct 字段，调用处不动</b>。</p>
+
+    <h3>7. JS 对照</h3>
     <div class="callout js">
       <b>JS 对照</b>
-      <p>≈ Angular 的 DI 容器（按 token 注入）或 NestJS 的 Provider。前端 boy 的体会：没有 DI 时你得在 main 里手动 new Repo → new Service(repo) →
-        new Controller(service) 一层层穿针引线——Angular 之所以那么设计，和 smb 用 fx 是同一个理由：依赖太多。</p>
+      <p><b>≈ Angular 的 DI 容器 / NestJS 的 Provider。</b></p>
+      <p>相同点：都是「声明依赖 → 容器自动组装」。Angular 里 service 构造函数写 <code>constructor(private http: HttpClient)</code>，容器就自动传；fx 里写
+        <code>func NewService(repo *Repo)</code>，fx 就自动传。<b>参数类型就是依赖声明</b>。</p>
+      <p>不同点：Angular 靠 <code>@Injectable</code> 装饰器 + TypeScript 类型元数据，需要编译期保留类型信息；Go 的类型在运行时通过<b>反射</b>就能拿到，所以不需要任何装饰器。</p>
+      <p>易踩坑：JS 的 DI 容器拿不到想要的依赖时，往往运行时才报错；<b>fx 在启动阶段就校验</b>（<code>fx.ValidateApp</code>），部署时立刻暴露，不会等到第一个请求进来才炸。</p>
     </div>
+
+    <h3>8. back 读法路线</h3>
     <div class="callout back">
-      <b>back 对照 · 读法路线</b>
-      <p>gobase 的 modules/quick-start/di.go 是 fx 封装的启动框架；smb 与 svac 的 boot.go 都靠它。读法：先看每个包的 di.go（Module() 里 Provide
-        了什么构造函数），再回 boot.go 看总装清单——「一个 Module = 一类能力」：mqtt 是设备消息、pgsql 是数据库、security 是登录鉴权、controller
-        是路由层。改需求时定位入口：先找功能在哪个 Module，再进包里读。</p>
+      <b>back 对照 · 三步读出全貌</b>
+      <p><b>第一步</b>：看 <code>cmd/boot.go</code> 的 13 行 Add 清单——这是「这个服务有哪些能力」的地图。</p>
+      <p><b>第二步</b>：挑一个模块进它的 <code>di.go</code>，看 <code>Module()</code> 里 Provide 了哪些构造函数、这些构造函数的参数是什么——这是「它依赖谁」。</p>
+      <p><b>第三步</b>：顺着构造函数参数往上追，比如 <code>controller.NewXxxController(svc *XXService)</code>，就找到了 service 的实现文件。</p>
+      <p><b>改需求时的定位法</b>：先判断功能属于哪个 Module（mqtt = 设备消息、pgsql = 数据库、security = 鉴权、controller = 路由），进包读 <code>di.go</code> 看清提供什么，再看具体实现——不用从 main 一行行往下读。</p>
     </div>
 
-    <h2 id="l2">第二课 · 泛型仓储精读 <span class="chip todo">讲义就绪 · 未开课</span></h2>
-    <p class="sub">gobase/modules/pgsql 逐方法拆解。</p>
-    <p>阶段 3 认过 <code>PostgreSqlRepo[T]</code> 的脸，这节读实现。真实的六个方法（postgresql.go）——service 层手里的全部武器：</p>
-    <pre><code>type PostgreSqlDB[T any] struct { ... }        // T 是实体类型：Site、Organization...
+    <div class="callout ex">
+      <b>练习 · code/16-fx（第一课动手）</b>
+      <p>目标：亲手体验 fx 的三件事——自动装配、启动期报错、Module 打包。</p>
+      <p><b>准备 · 完整命令</b>（PowerShell 从头敲到尾；目录已建好就从第 4 条开始）：</p>
+      <pre><code>cd f:\MY\study\go\code
+mkdir 16-fx
+cd 16-fx
+go mod init 16-fx
+go get go.uber.org/fx
+New-Item main.go          # 建空文件，然后把下面第 1 步代码贴进去
+go mod tidy               # 可选：把 fx 从 indirect 变成直接依赖
+go run .                  # 运行，看 [1]~[5] 的输出</code></pre>
+      <p>说明：<code>go mod init</code> 必须带模块名（<code>16-fx</code>）；<code>go get</code> 下载 fx 并写进 go.mod；<code>go run .</code> 在 16-fx 目录里执行（相对路径基准是它）。</p>
 
-func (psql *PostgreSqlDB[T]) Insert(ctx context.Context, obj *T) error
-func (psql *PostgreSqlDB[T]) DeleteById(ctx context.Context, obj *T) error
-func (psql *PostgreSqlDB[T]) UpdateById(ctx context.Context, obj *T, fields []string) error
-func (psql *PostgreSqlDB[T]) FindById(ctx context.Context, obj *T) (*T, error)
-func (psql *PostgreSqlDB[T]) FindAll(ctx context.Context) ([]*T, error)
+      <p><b>第 1 步 · 最小可跑版</b>：四层依赖链 Config → DB → Repo → Service，main 里一个 new 都不写（代码贴进 main.go 后终端跑 <code>go run .</code>）：</p>
+      <pre><code>package main
+
+import (
+    "fmt"
+
+    "go.uber.org/fx"
+)
+
+type Config struct{ DSN string }
+type DB struct{ DSN string }
+type Repo struct{ db *DB }
+type Service struct{ repo *Repo }
+
+func NewConfig() *Config {
+    fmt.Println("[1] 构造 Config")
+    return &Config{DSN: "dev.db"}
+}
+
+func NewDB(c *Config) *DB {
+    fmt.Println("[2] 构造 DB，读到 Config.DSN =", c.DSN)
+    return &DB{DSN: c.DSN}
+}
+
+func NewRepo(db *DB) *Repo {
+    fmt.Println("[3] 构造 Repo，读到 DB.DSN =", db.DSN)
+    return &Repo{db: db}
+}
+
+func NewService(r *Repo) *Service {
+    fmt.Println("[4] 构造 Service")
+    return &Service{repo: r}
+}
+
+func main() {
+    fmt.Println("=== 开始装配 ===")
+
+    app := fx.New(
+        fx.Provide(NewConfig, NewDB, NewRepo, NewService),
+        fx.Invoke(func(s *Service) {
+            fmt.Println("[5] Invoke：Service 已就绪")
+        }),
+    )
+
+    if err := app.Err(); err != nil {
+        fmt.Println("启动失败:", err)
+        return
+    }
+    fmt.Println("=== 装配完成 ===")
+}</code></pre>
+      <p><b>预期输出</b>顺序：<code>[1]</code> → <code>[2]</code> → <code>[3]</code> → <code>[4]</code> → <code>[5]</code>。<br>
+        注意：<code>fx.Provide</code> 里把 NewRepo 写在 NewDB 前面也照样先构造 DB——fx 是按参数类型找依赖，不是按书写顺序。<br>
+        用 <code>app.Err()</code> 而不是 <code>app.Run()</code>：Run 会阻塞等信号，教学时不方便；<code>fx.New</code> 本身已经把构造和 Invoke 都执行完了。</p>
+
+      <p><b>第 2 步 · 故意删一个 Provide</b>：把 <code>NewRepo</code> 从 <code>fx.Provide(...)</code> 里删掉，回终端跑 <code>go run .</code>：</p>
+      <pre><code>missing type: *main.Repo</code></pre>
+      <p>这是 fx 最大的价值——<b>启动时</b>就知道缺依赖，不用等第一个请求进来才炸。</p>
+
+      <p><b>第 3 步 · 制造循环依赖</b>：改 <code>NewDB</code> 让它依赖 <code>*Repo</code>：<code>func NewDB(c *Config, r *Repo) *DB</code>，再 <code>go run .</code>：</p>
+      <pre><code>cycle detected in dependency graph:
+  *main.DB -&gt; *main.Repo -&gt; *main.DB</code></pre>
+      <p>依赖环在 Go 里编译期查不出来（都是同包类型），只能靠容器启动前校验。</p>
+
+      <p><b>第 4 步 · 用 Module 打包（模仿 back）</b>：把 Provide 按职责拆进 <code>fx.Module</code>。整份替换 main.go：</p>
+      <pre><code>package main
+
+import (
+    "fmt"
+
+    "go.uber.org/fx"
+)
+
+type Config struct{ DSN string }
+type DB struct{ DSN string }
+type Repo struct{ db *DB }
+type Service struct{ repo *Repo }
+
+func NewConfig() *Config {
+    fmt.Println("[1] 构造 Config")
+    return &Config{DSN: "dev.db"}
+}
+
+func NewDB(c *Config) *DB {
+    fmt.Println("[2] 构造 DB，读到 Config.DSN =", c.DSN)
+    return &DB{DSN: c.DSN}
+}
+
+func NewRepo(db *DB) *Repo {
+    fmt.Println("[3] 构造 Repo，读到 DB.DSN =", db.DSN)
+    return &Repo{db: db}
+}
+
+func NewService(r *Repo) *Service {
+    fmt.Println("[4] 构造 Service")
+    return &Service{repo: r}
+}
+
+// 两个 Module：把 Provide 按职责打包
+var PGModule = fx.Module("pgsql",
+    fx.Provide(NewDB, NewRepo),
+)
+
+var ServiceModule = fx.Module("service",
+    fx.Provide(NewConfig, NewService),
+)
+
+func main() {
+    fmt.Println("=== 开始装配 ===")
+
+    app := fx.New(
+        PGModule,
+        ServiceModule,
+        fx.Invoke(func(s *Service) {
+            fmt.Println("[5] Invoke：Service 已就绪")
+        }),
+    )
+
+    if err := app.Err(); err != nil {
+        fmt.Println("启动失败:", err)
+        return
+    }
+    fmt.Println("=== 装配完成 ===")
+}</code></pre>
+      <p>改完 <code>go run .</code>：输出顺序同第 1 步，<code>[Fx] PROVIDE</code> 行尾多出 <code>from module "pgsql"</code> / <code>from module "service"</code>。<br>
+        ⚠️ Invoke 里必须写真正的打印、<b>不能照抄 <code>/* ... */</code> 占位</b>——占位写法的结果是 Service 照样构造（<code>[4]</code> 会出来），但 <code>[5]</code> 那行不会打印。</p>
+      <p>跑通后对照 gobase 的 <code>pgsql.Module()</code>（5 行）——结构一模一样，只是 back 把每个 Module 放在各自的 <code>di.go</code> 里。</p>
+
+      <p><b>第 5 步 · 换成 <code>fx.In</code> 参数对象</b>（模仿 <code>StartupParams</code>）：在 Module 定义之后加 <code>Params</code>，Invoke 改成接收它。完整 main.go：</p>
+      <pre><code>package main
+
+import (
+    "fmt"
+
+    "go.uber.org/fx"
+)
+
+type Config struct{ DSN string }
+type DB struct{ DSN string }
+type Repo struct{ db *DB }
+type Service struct{ repo *Repo }
+
+func NewConfig() *Config {
+    fmt.Println("[1] 构造 Config")
+    return &Config{DSN: "dev.db"}
+}
+
+func NewDB(c *Config) *DB {
+    fmt.Println("[2] 构造 DB，读到 Config.DSN =", c.DSN)
+    return &DB{DSN: c.DSN}
+}
+
+func NewRepo(db *DB) *Repo {
+    fmt.Println("[3] 构造 Repo，读到 DB.DSN =", db.DSN)
+    return &Repo{db: db}
+}
+
+func NewService(r *Repo) *Service {
+    fmt.Println("[4] 构造 Service")
+    return &Service{repo: r}
+}
+
+var PGModule = fx.Module("pgsql",
+    fx.Provide(NewDB, NewRepo),
+)
+
+var ServiceModule = fx.Module("service",
+    fx.Provide(NewConfig, NewService),
+)
+
+// fx.In：告诉 fx「这个 struct 的字段请自动注入」
+// 字段必须首字母大写；名字随便叫，fx 只看类型 *Service
+type Params struct {
+    fx.In
+    Svc *Service
+}
+
+func main() {
+    fmt.Println("=== 开始装配 ===")
+
+    app := fx.New(
+        PGModule,
+        ServiceModule,
+        fx.Invoke(func(p Params) {
+            fmt.Println("[5] Invoke：Service 已就绪，p.Svc =", p.Svc)
+        }),
+    )
+
+    if err := app.Err(); err != nil {
+        fmt.Println("启动失败:", err)
+        return
+    }
+    fmt.Println("=== 装配完成 ===")
+}</code></pre>
+      <p>预期输出末尾：<code>[5] Invoke：Service 已就绪，p.Svc = &amp;{0x...}</code>（打印指针，地址每次运行可能不同；不是 <code>nil</code> 就说明注入成功）。</p>
+
+      <p><b>思考题</b>：</p>
+      <ol>
+        <li>如果两个构造函数都返回 <code>*DB</code>（比如加一个 <code>NewDB2</code> 并一起 Provide），fx 会怎样？</li>
+        <li>为什么 <code>fx.Provide</code> 传的是<b>函数</b>而不是函数的<b>返回值</b>？写成 <code>fx.Provide(NewDB())</code> 会发生什么？</li>
+      </ol>
+
+      <p><b>✅ 验收完成（2026-12-22）</b>——<code>code/16-fx/main.go</code> 五步全部跑通，失败输出也逐条留档在文件注释里；<code>go vet</code> 通过，go.mod 里 fx 已转为直接依赖。</p>
+      <p><b>思考题参考答案：</b></p>
+      <ul>
+        <li><b>① 同类型两个提供者</b> → 启动报错 <code>cannot provide *main.DB from "main".NewDB2 ... already provided by "main".NewDB ...</code>。容器按「类型」索引，一个类型只能有一个提供者；要放两份得用 <code>fx.Annotate(NewDB2, fx.ResultTags(`name:"db2"`))</code> 起别名，或 <code>fx.Out</code> 分组。</li>
+        <li><b>② 传函数还是传值</b> → 传函数是「声明怎么造」：容器记下签名，等 Invoke 需要 <code>*DB</code> 时才调用它，并把参数 <code>*Config</code> 自动解析好传进去——这就是依赖注入。写成 <code>fx.Provide(NewDB())</code> 是先求值：<code>NewDB</code> 缺 <code>*Config</code> 实参，<b>编译期</b>就报 <code>not enough arguments in call to NewDB</code>；若换成无参的 <code>fx.Provide(NewConfig())</code>，能编译（Provide 参数是 <code>...interface{}</code>），但 fx 运行时报 <code>must provide constructor function, got &amp;{dev.db} (type *main.Config)</code>。想传现成的值用 <code>fx.Supply(x)</code>。</li>
+      </ul>
+      <p><b>验收要点（值得记住的）：</b></p>
+      <ul>
+        <li>fx 是<b>按类型</b>找依赖，不看 Provide 书写顺序；<code>fx.New(...)</code> 本身已经完成全部构造和 Invoke。</li>
+        <li>缺依赖（<code>missing type</code>）和依赖环（<code>cycle detected</code>）都在<b>启动期</b>被容器拦住——这是 fx 相对手动 new 的最大价值。</li>
+        <li><code>fx.Module("名字", ...)</code> 只负责归组，日志里的 <code>from module "pgsql"</code> 就是归属证据；模块书写顺序 ≠ 执行顺序。</li>
+        <li><code>fx.In</code> 结构体字段必须首字母大写；字段名随便叫，容器只看类型。</li>
+      </ul>
+    </div>
+
+    <h2 id="l2">第二课 · 泛型仓储精读 <span class="chip done">已完成 · 2026-12-22 验收</span></h2>
+    <p class="sub">gobase/modules/pgsql 逐方法拆解。读完这课的目标：看到 <code>s.siteRepo.FindByWhere(ctx, "site_id = ?", id)</code>，脑子里能立刻浮现「ctx 里有没有事务 → 取 db → gorm 生成 SQL → 错误带堆栈」。</p>
+
+    <h3>1. 全貌：一个结构体撑起 30 多个仓储</h3>
+    <table class="tbl">
+      <tr><th>文件</th><th>内容</th><th>行数</th></tr>
+      <tr><td><code>repository.go</code></td><td>接口 <code>PostgreSqlRepo[T]</code>（18 个方法）</td><td>48</td></tr>
+      <tr><td><code>postgresql.go</code></td><td>实现 <code>PostgreSqlDB[T]</code>（全部方法）</td><td>373</td></tr>
+      <tr><td><code>transaction.go</code></td><td>事务控制：把 tx 藏进 ctx</td><td>76</td></tr>
+      <tr><td><code>di.go</code></td><td>构造函数 <code>NewPostgreSqlDB[T]</code> + fx Module</td><td>57</td></tr>
+    </table>
+    <p>smb 里 30 多个实体（Site、Organization、ACBaseInfo…）的仓储，在 <code>smb_server/repo/postgrerepo/di.go:99-129</code> 全是<b>同一行模板</b>：</p>
+    <pre><code>SiteRepo:         pgsql.NewPostgreSqlDB[entity.Site](params.DB),
+OrganizationRepo: pgsql.NewPostgreSqlDB[entity.Organization](params.DB),
+ACBaseInfoRepo:   pgsql.NewPostgreSqlDB[entity.ACBaseInfo](params.DB),
+// ...一共 30 多行，方括号里换的只是实体类型</code></pre>
+    <p>没有泛型，这就是 30 份几乎一样的代码。<b>泛型让「一份代码」服务所有实体。</b></p>
+
+    <h3>2. 泛型怎么读：<code>PostgreSqlDB[T]</code> 与 <code>NewPostgreSqlDB[T]</code></h3>
+    <pre><code>// 类型本身带一个类型参数 T
+type PostgreSqlDB[T any] struct {
+    db *gorm.DB
+}
+
+// 构造函数：T 由调用方指定（di.go:49）
+func NewPostgreSqlDB[T any](db *gorm.DB) *PostgreSqlDB[T] {
+    return &PostgreSqlDB[T]{db}
+}
+
+// 方法：接收者里带上 [T]，方法体里就能用 T
+func (psql *PostgreSqlDB[T]) Insert(ctx context.Context, obj *T) error</code></pre>
+    <p><b>T 是什么，调用时决定</b>：</p>
+    <pre><code>pgsql.NewPostgreSqlDB[entity.Site](db)   // 此刻 T = entity.Site
+// obj 参数类型就变成 *entity.Site
+// 返回类型就变成 *PostgreSqlDB[entity.Site]</code></pre>
+    <p>和阶段 3 学的泛型函数 <code>func Map[T, U any](...)</code> 是同一个机制，区别只在<b>类型参数写在类型上还是函数上</b>。</p>
+    <div class="callout js">
+      <b>JS/TS 对照</b>
+      <p>≈ TS 的泛型类：<code>class PostgreSqlDB&lt;T&gt; { insert(obj: T) {} }</code>，用法 <code>new PostgreSqlDB&lt;Site&gt;(db)</code>，一模一样。</p>
+      <p>不同点：TS 的泛型编译完就擦除了（运行时看不到 T）；Go 的 T 运行时通过反射仍拿得到——所以 gorm 能靠 <code>*T</code> 反射出表名（阶段 6「Create 不用写表名」就是靠它）。</p>
+    </div>
+
+    <h3>3. 所有方法的共同骨架：事务内 / 事务外</h3>
+    <p>打开 <code>postgresql.go</code>，每个方法都是同一个形状。以 Insert 为例（<code>:22-39</code>，原文缩略）：</p>
+    <pre><code>func (psql *PostgreSqlDB[T]) Insert(ctx context.Context, obj *T) error {
+    tx, ok := inTransaction(ctx)            // ① 先问：这次调用在事务里吗？
+    if ok {
+        res := tx.Create(obj)               // ② 在：用事务句柄
+        if res.Error != nil {
+            return errors.WithStack(res.Error)
+        }
+        return res.Error
+    } else {
+        db := psql.db.WithContext(ctx)      // ③ 不在：用普通连接 + 绑上 ctx
+        res := db.Create(obj)
+        if res.Error != nil {
+            return errors.WithStack(res.Error)
+        }
+        return res.Error
+    }
+}</code></pre>
+    <table class="tbl">
+      <tr><th>行</th><th>做什么</th><th>关键点</th></tr>
+      <tr><td>① <code>inTransaction(ctx)</code></td><td>查 ctx 里有没有事务</td><td>返回 <code>(*gorm.DB, bool)</code>，第 7 节讲</td></tr>
+      <tr><td>② <code>tx.Create(obj)</code></td><td>在事务里执行</td><td>tx 和普通 db 都是 <code>*gorm.DB</code>，用法一样</td></tr>
+      <tr><td>③ <code>psql.db.WithContext(ctx)</code></td><td>非事务执行</td><td>把 ctx 绑到这次查询（超时/取消会传导到数据库）</td></tr>
+      <tr><td><code>errors.WithStack(err)</code></td><td>包一层堆栈再返回</td><td>第 8 节讲</td></tr>
+    </table>
+
+    <h3>4. 六个主力方法逐个看</h3>
+    <table class="tbl">
+      <tr><th>方法</th><th>核心一行</th><th>说明</th></tr>
+      <tr>
+        <td><code>Insert(ctx, obj *T)</code></td>
+        <td><code>db.Create(obj)</code></td>
+        <td>和阶段 6 的 <code>s.db.Create(d)</code> 一模一样——T 让 gorm 反射出表名；ID 回填到 obj</td>
+      </tr>
+      <tr>
+        <td><code>DeleteById(ctx, obj *T)</code></td>
+        <td><code>db.Delete(obj)</code></td>
+        <td><b>obj 必须已带主键</b>（源码注释：「基于ID删除，obj中必须有ID」）</td>
+      </tr>
+      <tr>
+        <td><code>UpdateById(ctx, obj *T, fields)</code></td>
+        <td><code>db.Model(obj).Select(fields).Updates(obj)</code></td>
+        <td>白名单式更新，见第 5 节</td>
+      </tr>
+      <tr>
+        <td><code>FindById(ctx, obj *T)</code></td>
+        <td><code>db.First(obj)</code></td>
+        <td>obj 里填好主键；查不到返回 <code>ErrRecordNotFound</code></td>
+      </tr>
+      <tr>
+        <td><code>FindAll(ctx)</code></td>
+        <td><code>tmp := make([]*T, 0)</code> + <code>db.Find(&amp;tmp)</code></td>
+        <td>返回 <code>[]*T</code>；空结果给空切片而非 nil</td>
+      </tr>
+      <tr>
+        <td><code>FindByWhere(ctx, where, args...)</code></td>
+        <td><code>db.Where(where, args...).Find(&amp;tmp)</code></td>
+        <td>最常用，见第 6 节</td>
+      </tr>
+    </table>
+    <p>往后还有 <code>FindByWhereAndJoin</code>、<code>SelectBySql</code>、<code>ExecBySql</code>、<code>PreloadFindByWhere</code>、<code>Association*</code> 等，全是「同骨架 + 换一个 gorm 方法」。</p>
+
+    <h3>5. UpdateById 的 <code>Select(fields)</code>：白名单更新</h3>
+    <pre><code>// postgresql.go:65 / 72
+res := db.Model(obj).Select(fields).Updates(obj)</code></pre>
+    <p><code>fields []string</code> = <b>只更新哪几列</b>。真实调用（<code>siteservice.go:1283</code>）：</p>
+    <pre><code>site.OrgID = org.OrgID
+site.MSPDomainID = org.MSPDomainID
+site.UpdatedAt = time.Now().UnixMilli()
+s.siteRepo.UpdateById(ctx, site, []string{"org_id", "msp_domain_id", "updated_at"})</code></pre>
+    <p>生成的 SQL 大致是：</p>
+    <pre><code>UPDATE sites SET org_id = ?, msp_domain_id = ?, updated_at = ? WHERE site_id = ?</code></pre>
+    <table class="tbl">
+      <tr><th></th><th>阶段 6：<code>Updates(map[string]any)</code></th><th>gobase：<code>Select(fields).Updates(obj)</code></th></tr>
+      <tr><td>传什么</td><td>拼一个 map，只放要改的字段</td><td>改好的完整对象 + 字段名白名单</td></tr>
+      <tr><td>零值字段</td><td>map 里的 0 / "" 也会写进去</td><td>白名单里的 0 / "" <b>也会写</b>（Select 覆盖了「struct 忽略零值」的默认行为）</td></tr>
+      <tr><td>调用写法</td><td>先拼 map 再传</td><td>直接改 obj 字段 + 列名字符串，更贴近「改对象」的直觉</td></tr>
+      <tr><td>风险</td><td>key 写错 gorm 会报错</td><td><b>列名写错不报错</b>（Select 不认识的字段被忽略）——要小心</td></tr>
+    </table>
+    <p><code>WHERE</code> 用 obj 里的主键——所以 obj 必须带主键，否则 gorm 报 <code>WHERE conditions required</code>。</p>
+
+    <h3>6. FindByWhere：<code>where + args...</code> 的组合</h3>
+    <pre><code>// 签名（postgresql.go:121）
 func (psql *PostgreSqlDB[T]) FindByWhere(ctx context.Context, where string, args ...interface{}) ([]*T, error)
 
-func NewPostgreSqlDB[T any](db *gorm.DB) *PostgreSqlDB[T]   // 构造函数：fx 的提供者</code></pre>
-    <p>service 层的真实调用（siteservice.go——一行背后全是这条链）：</p>
-    <pre><code>sites, err := s.siteRepo.FindByWhere(ctx, "site_id = ?", req.SiteID)</code></pre>
-    <p>精读目标（每一问都要能答上）：① Insert 怎么落到 gorm 的 Create、错误怎么包；② FindByWhere 的 <code>args ...interface{}</code> 为什么是可变参数 +
-      任意类型（阶段 1 可变参数 + 阶段 3 空接口的合体——where 占位符的值什么类型都可能有）；③ UpdateById 的 <code>fields []string</code>
-      为什么显式传字段名（白名单式更新——防零值字段把数据库覆盖成空）；④ 泛型 + gorm 泛型（gorm 本身也用泛型）两层泛型怎么咬合；⑤ 事务怎么在泛型层封装。读完
-      <code>siteRepo.FindByWhere(ctx, "org_id = ?", orgID)</code> 背后发生了什么全部说得清。</p>
-    <div class="callout js">
-      <b>JS 对照</b>
-      <p>≈ 通用的 Repository&lt;T&gt; 基类（TypeORM 的 BaseRepository 同思路），Go 用泛型 + 接口组合达成。差异：smb 的仓储是「泛型实现 + 接口抽象」双层——service
-        依赖接口（mock 测试用，阶段 5 见过 mockgen 生成），fx 注入实现——三层各司其职。</p>
+// 实现核心
+res := db.Where(where, args...).Find(&amp;tmp)</code></pre>
+    <table class="tbl">
+      <tr><th>片段</th><th>含义</th><th>真实调用 example</th></tr>
+      <tr><td><code>where string</code></td><td>WHERE 片段，占位符写 <code>?</code></td><td><code>"site_id = ?"</code></td></tr>
+      <tr><td><code>args ...interface{}</code></td><td><b>可变参数</b>：占位符的值，有几个 <code>?</code> 就传几个，<b>任意类型</b></td><td><code>siteID</code></td></tr>
+      <tr><td><code>args...</code>（调用时三个点）</td><td>把收集到的参数摊开传给 gorm</td><td>—</td></tr>
+    </table>
+    <p><b>为什么是 <code>...interface{}</code></b>：占位符的值可能是 string、int64、time.Time…——<code>interface{}</code> 是「任意类型」（阶段 3 空接口），<code>...</code> 是「数量不定」（阶段 1 变参），两者合体。</p>
+    <pre><code>s.siteRepo.FindByWhere(ctx, "site_id = ?", siteID)            // 1 个参数
+s.siteRepo.FindByWhere(ctx, "msp_domain_id = ?", mspDomainID) // 1 个参数
+s.siteRepo.FindByWhere(ctx, "1=1")                            // 0 个参数也行（siteservice.go:1800）
+s.siteRepo.FindByWhere(ctx, "org_id = ?", orgID)              // siteservice.go:1816</code></pre>
+    <div class="callout pit">
+      <b>⚠️ 防注入只有一半</b>
+      <p><code>args</code> 里的值由 gorm 转义，不会注入；但 <code>where</code> 本身是<b>字符串</b>——如果调用方把用户输入拼进 where（如 <code>"name = '" + input + "'"</code>）就注入了。规矩：<b>永远用 <code>?</code> 占位符，值一律走 args</b>。</p>
     </div>
 
-    <h2 id="l3">第三课 · casbin 权限与 MQTT <span class="chip todo">讲义就绪 · 未开课</span></h2>
+    <h3>7. 事务：把 tx 藏进 context</h3>
+    <p><code>transaction.go</code> 只有 76 行，核心是「context 当口袋」：</p>
+    <pre><code>// 私有的 key，防止和别人的 ctx 值撞名
+var transactionKey = "PGSQLTransaction"
 
-    <h3>casbin：RBAC 的落地</h3>
-    <pre><code>enforcer.Enforce(userID, resource, action)   // 通用形态：用户能不能干这件事</code></pre>
-    <p>casbin 把「谁-能对-什么-做什么」抽象成策略模型（model.conf）+ 策略表；smb 的 <code>internal/security/casbin/</code>
-      是它的封装层。真实源码有个值得精读的细节：enforce.go:37 的 <code>e.EnableEnforce(false)</code>——本服务的 enforcer 只做<b>策略读写</b>不做 HTTP
-      鉴权，角色继承判断由应用层（service/role_inheritance_util.go）补齐。这正是「读真实代码 vs 读教程」的差异所在：smb 的用法是裁剪过的，不是教科书形态。</p>
-    <p>前端同事熟悉的「菜单权限」在后端就是权限判断：casbin 有 JS 版（同一套 model.conf 前后端通用）——你在 smb_web 见过的权限体系，后端就是这套。</p>
+// 开启事务：把 tx 塞进 ctx，返回新的 ctx（transaction.go:37-39）
+func (*PsqlTransactions) StartTransaction(ctx context.Context) context.Context {
+    return context.WithValue(ctx, transactionKey, posgreSqlDB.Begin())
+}
 
-    <h3>MQTT：设备消息总线</h3>
-    <p>smb 管理的 AC 设备跑在 MQTT 上——设备的 HTTP API 被「HTTP-over-MQTT」代理（apiac 路由组，restserver.go:53-54 真实存在）：</p>
-    <pre><code>apiac := r.engine.Group(pkg.HTTPAPIAPIAC)    // 前端请求 /api/.../apiac/...
-r.groups[pkg.HTTPAPIAPIAC] = apiac</code></pre>
-    <p>完整链路：前端 HTTP 请求 → smb 转成 MQTT 消息发设备（阶段 4 的 channel 在这里全是实战：网络协程收设备回消息 → channel → 转回 HTTP 响应）→ 设备回消息 → smb 转回
-      HTTP 响应给前端。精读点：超时控制（设备不回怎么办）、消息路由（哪个响应对应哪个请求——correlation id）。</p>
-    <div class="callout js">
-      <b>JS 对照</b>
-      <p>casbin 有 JS 版（同一套策略文件前后端通用）；MQTT ≈ WebSocket 的发布/订阅版（topic 就是频道），smb_web 连接的实时推送背后就是这条链。</p>
+// 取事务：repo 每个方法第一行的 inTransaction(ctx) 就是它（:52-60）
+func inTransaction(ctx context.Context) (*gorm.DB, bool) {
+    tmp := ctx.Value(transactionKey)
+    if tmp == nil {
+        return nil, false
+    }
+    u, ok := tmp.(*gorm.DB)     // 类型断言（阶段 3 学过）
+    return u, ok
+}</code></pre>
+    <p><b>调用方模板</b>——<code>smb_server/internal/scopelifecycle/lifecycle.go:50-58</code>：</p>
+    <pre><code>func (l *Lifecycle) runInTransaction(ctx context.Context, fn func(context.Context) error) error {
+    ctx = l.txCtl.StartTransaction(ctx)   // ① 开事务，ctx 变成「带 tx 的 ctx」
+    if err := fn(ctx); err != nil {
+        l.txCtl.Rollback(ctx)             // ② 业务失败 → 回滚
+        return err
+    }
+    l.txCtl.Commit(ctx)                   // ③ 业务成功 → 提交
+    return nil
+}</code></pre>
+    <p><b>为什么 repo 方法一行都不用改</b>：<code>fn(ctx)</code> 里的每个 repo 方法第一步都是 <code>inTransaction(ctx)</code>——ctx 里有 tx 就用 tx，自动落在同一个事务里；没开事务时 ctx 里没值，就用普通连接。</p>
+    <p>这是<b>「隐式事务」</b>：业务代码只认识 ctx，不用把 tx 当参数到处传。</p>
+    <div class="callout pit">
+      <b>⚠️ 两个要注意的点</b>
+      <p>① <b>事务不自动提交</b>：StartTransaction 后忘了 Commit/Rollback，事务会一直挂着锁。用 <code>runInTransaction</code> 模板保证成对出现。</p>
+      <p>② <b>不支持真正嵌套</b>：在已是事务的 ctx 上再 StartTransaction 会开新事务并覆盖旧的 tx——外层回滚时，内层已提交的内容回滚不了。所以别套两层。</p>
     </div>
 
-    <h2 id="l4">第四课 · 毕业精读：Site 更新全链路 <span class="chip todo">讲义就绪 · 未开课</span></h2>
+    <h3>8. 错误处理：<code>errors.WithStack</code></h3>
+    <pre><code>import "github.com/pkg/errors"   // 注意不是标准库 errors
+
+return errors.WithStack(res.Error)</code></pre>
+    <table class="tbl">
+      <tr><th></th><th>阶段 3 的 <code>fmt.Errorf("...: %w", err)</code></th><th>gobase 的 <code>errors.WithStack(err)</code></th></tr>
+      <tr><td>保留什么</td><td>错误链（可用 <code>errors.Is/As</code> 判断）</td><td>原始错误 + <b>完整调用堆栈</b></td></tr>
+      <tr><td>长什么样</td><td><code>load: open file: no such file</code></td><td>错误信息 + 十几行 <code>file.go:line</code></td></tr>
+      <tr><td>何时用</td><td>想区分错误种类</td><td>想快速知道<b>哪条调用链、哪一行</b></td></tr>
+    </table>
+    <p>smb 拿到 repo 的 err 后不做 <code>errors.Is</code> 分类，而是 <code>logger.Errorf</code> 打日志 + 转业务码（如 <code>errcode.ServerError</code>）——所以堆栈比错误链更有用。</p>
+
+    <h3>9. 接口 + 实现 + Fake：第三层「测试替身」</h3>
+    <p>service 依赖的<b>不是</b> <code>*PostgreSqlDB[T]</code>，而是 <code>repoiface.Store[T]</code>：</p>
+    <pre><code>// smb_server/internal/service/siteservice.go:38
+type SiteService struct {
+    siteRepo repoiface.Store[entity.Site]   // ← 接口，不是具体类型
+    ...
+}
+
+// smb_server/internal/repoiface/store.go:7-15 —— 只抽了实际用到的 7 个方法
+type Store[T any] interface {
+    Insert(ctx context.Context, obj *T) error
+    UpdateById(ctx context.Context, obj *T, fields []string) error
+    FindByWhere(ctx context.Context, where string, args ...interface{}) ([]*T, error)
+    SelectBySql(ctx context.Context, query string, args ...interface{}) ([]*T, error)
+    ScanBySql(ctx context.Context, dest interface{}, query string, args ...interface{}) error
+    ExecBySql(ctx context.Context, sql string, args ...interface{}) (int64, error)
+    DelByWhere(ctx context.Context, obj *T, where string, args ...interface{}) error
+}</code></pre>
+    <p>同文件第 17-81 行还有 <code>Fake[T]</code>——记录调用、返回预设值，单元测试不用连数据库：</p>
+    <pre><code>fake := &amp;repoiface.Fake[entity.Site]{
+    FindByWhereFn: func(ctx context.Context, where string, args ...interface{}) ([]*entity.Site, error) {
+        return []*entity.Site{{SiteID: "s1"}}, nil
+    },
+}
+svc := &amp;SiteService{siteRepo: fake}</code></pre>
+    <table class="tbl">
+      <tr><th>层</th><th>谁</th><th>作用</th></tr>
+      <tr><td>实现</td><td><code>*pgsql.PostgreSqlDB[entity.Site]</code></td><td>gobase 提供，真操作数据库</td></tr>
+      <tr><td>接口</td><td><code>repoiface.Store[entity.Site]</code></td><td>smb 自己定义，只要用到的 7 个方法</td></tr>
+      <tr><td>测试替身</td><td><code>repoiface.Fake[entity.Site]</code></td><td>实现同一接口，不连库</td></tr>
+    </table>
+    <p><b>隐式接口（阶段 3）实战</b>：<code>PostgreSqlDB[T]</code> 有 18 个方法，Store 只要 7 个——方法集包含接口，自动满足，不用 <code>implements</code>。接口定义在<b>使用方</b>（repoiface）而不是实现方（pgsql），这是 Go 的惯例：接口按需要裁剪。</p>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p>≈ TypeORM 的 <code>BaseRepository&lt;Entity&gt;</code>（泛型基类）+ jest mock 替身。不同点：TS 接口要显式 <code>implements</code>；Go 方法对得上就自动满足。</p>
+    </div>
+
+    <h3>10. back 读法路线</h3>
+    <div class="callout back">
+      <b>back 对照 · 一次调用怎么读</b>
+      <p><b>第一步</b>：service 里看到 <code>s.siteRepo.FindByWhere(ctx, "site_id = ?", siteID)</code>（<code>siteservice.go:1271</code>）——查 <code>siteRepo</code> 的字段类型：<code>repoiface.Store[entity.Site]</code>。</p>
+      <p><b>第二步</b>：进 <code>repoiface/store.go</code> 看接口——只有 7 个方法，签名一目了然。</p>
+      <p><b>第三步</b>：找实现 <code>gobase/modules/pgsql/postgresql.go:121</code>——<code>db.Where(where, args...).Find(&amp;tmp)</code>。</p>
+      <p><b>第四步</b>：想知道「在不在事务里」——顺着 <code>ctx</code> 往上找有没有 <code>runInTransaction</code> / <code>StartTransaction</code>。</p>
+      <p><b>第五步</b>：想知道 T 是哪个实体——看 <code>postgrerepo/di.go:117</code> 的 <code>SiteRepo: pgsql.NewPostgreSqlDB[entity.Site](params.DB)</code>。</p>
+    </div>
+
     <div class="callout ex">
-      <b>毕业设计 · 无代码，纯阅读</b>
-      <p>把阶段 1~6 学的全部语法对号入座，沿一条 PATCH /api/v1/sites/{site_id} 请求走完全程：</p>
+      <b>练习 · code/16-repo（泛型仓储动手 · 2026-12-22 已验收）</b>
+      <p>目标：把阶段 6 的 <code>15-gin-crud/storage.go</code> 改造成泛型仓储，亲眼看到「一份代码服务两个实体」——理解 gobase 只有 373 行为什么能撑 30 个仓储。</p>
+      <p><b>准备 · 完整命令</b>（PowerShell 从头敲到尾；目录已建好就从第 4 条开始）：</p>
+      <pre><code>cd f:\MY\study\go\code
+mkdir 16-repo
+cd 16-repo
+go mod init 16-repo
+go get gorm.io/gorm
+go get github.com/glebarez/sqlite
+New-Item main.go          # 建空文件，然后把下面完整代码贴进去
+go mod tidy
+go run .</code></pre>
+      <p>说明：sqlite 驱动必须用 <code>github.com/glebarez/sqlite</code>（纯 Go，绕开本机 <code>CGO_ENABLED=0</code> / 无 gcc 的坑，同 14-gorm）；<code>16-repo</code> 必须有自己的 go.mod，不能继承父级。重复跑时若 <code>dev.db</code> 还有旧数据，行数会不对——先删 <code>16-repo/dev.db</code> 再跑。</p>
+
+      <p><b>任务清单</b>（验收逐项对账）：</p>
       <ol>
-        <li>restserver.go：路由组怎么建、UpdateSite 怎么挂上去</li>
-        <li>sitecontroller.go：g.Param / BindJSON / logger.Errorf / RetJSON（阶段 1~3 的语法全家桶）</li>
-        <li>siteservice.go：UpdateSiteRequest 的指针字段 PATCH 语义、事务、casbin 检查、泛型仓储调用</li>
-        <li>entity/site.go：双 tag 落到 PostgreSQL 的最终形态</li>
-        <li>反向验证：合上代码，画出这条请求的分层流转图</li>
+        <li>新建 <code>go/code/16-repo/</code>，<code>go mod init 16-repo</code>，把 gorm + sqlite 依赖加上</li>
+        <li>写 <code>type Store[T any] struct { db *gorm.DB }</code> 和 <code>func NewStore[T any](db *gorm.DB) *Store[T]</code></li>
+        <li>实现 4 个方法：<code>Insert(ctx, obj *T)</code>、<code>FindByWhere(ctx, where, args...)</code>、<code>UpdateById(ctx, obj *T, fields []string)</code>、<code>DeleteById(ctx, obj *T)</code></li>
+        <li>用两个实体跑同一套代码：<code>Device{Name string; Price float64}</code> 和 <code>Site{Name string; Region string}</code>——分别 <code>NewStore[Device](db)</code>、<code>NewStore[Site](db)</code>，建表后插一条、查出来</li>
+        <li>验证 <code>UpdateById</code> 白名单：传 <code>[]string{"price"}</code> 只改价格，name 不动</li>
       </ol>
-      <p><b>验收标准</b>：任意挑一层你能讲清「它做什么、为什么在这层、参数从哪来到哪去」——达到「能改需求」水平，全部课程结业 🎓</p>
+
+      <p><b>完整 main.go</b>（整份替换即可）：</p>
+      <pre><code>package main
+
+import (
+    "context"
+    "fmt"
+
+    "github.com/glebarez/sqlite"
+    "gorm.io/gorm"
+)
+
+// 两个实体：Store[T] 要同时服务它们
+type Device struct {
+    ID    uint `gorm:"primaryKey"`
+    Name  string
+    Price float64
+}
+
+type Site struct {
+    ID     uint `gorm:"primaryKey"`
+    Name   string
+    Region string
+}
+
+// 泛型仓储：db 是共享的，T 决定表名和数据类型
+type Store[T any] struct {
+    db *gorm.DB
+}
+
+func NewStore[T any](db *gorm.DB) *Store[T] {
+    return &amp;Store[T]{db: db}
+}
+
+func (s *Store[T]) Insert(ctx context.Context, obj *T) error {
+    return s.db.WithContext(ctx).Create(obj).Error
+}
+
+func (s *Store[T]) DeleteById(ctx context.Context, obj *T) error {
+    return s.db.WithContext(ctx).Delete(obj).Error
+}
+
+func (s *Store[T]) UpdateById(ctx context.Context, obj *T, fields []string) error {
+    return s.db.WithContext(ctx).Model(obj).Select(fields).Updates(obj).Error
+}
+
+func (s *Store[T]) FindByWhere(ctx context.Context, where string, args ...interface{}) ([]*T, error) {
+    tmp := make([]*T, 0)
+    err := s.db.WithContext(ctx).Where(where, args...).Find(&amp;tmp).Error
+    return tmp, err
+}
+
+func main() {
+    ctx := context.Background()
+
+    db, err := gorm.Open(sqlite.Open("dev.db"), &amp;gorm.Config{})
+    if err != nil {
+        panic(err)
+    }
+    if err := db.AutoMigrate(&amp;Device{}, &amp;Site{}); err != nil {
+        panic(err)
+    }
+
+    devStore := NewStore[Device](db) // 此刻 T = Device
+    siteStore := NewStore[Site](db)  // 此刻 T = Site
+
+    dev := &amp;Device{Name: "AP1", Price: 100}
+    if err := devStore.Insert(ctx, dev); err != nil {
+        panic(err)
+    }
+    fmt.Println("插入 Device：", dev)
+
+    site := &amp;Site{Name: "北京机房", Region: "华北"}
+    if err := siteStore.Insert(ctx, site); err != nil {
+        panic(err)
+    }
+    fmt.Println("插入 Site：", site)
+
+    devs, err := devStore.FindByWhere(ctx, "name = ?", "AP1")
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println("查 Device(name=AP1)：", len(devs), "条", devs[0].Name, devs[0].Price)
+
+    sites, err := siteStore.FindByWhere(ctx, "region = ?", "华北")
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println("查 Site(region=华北)：", len(sites), "条", sites[0].Name, sites[0].Region)
+
+    // 验证白名单：改了两个字段，只允许 price 落库
+    dev.Name = "不该被改的名字"
+    dev.Price = 199.9
+    if err := devStore.UpdateById(ctx, dev, []string{"price"}); err != nil {
+        panic(err)
+    }
+    check, err := devStore.FindByWhere(ctx, "id = ?", dev.ID)
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println("UpdateById 后：", check[0].Name, check[0].Price)
+
+    // 顺带验 DeleteById（obj 必须带主键）
+    if err := siteStore.DeleteById(ctx, site); err != nil {
+        panic(err)
+    }
+    left, err := siteStore.FindByWhere(ctx, "id = ?", site.ID)
+    if err != nil {
+        panic(err)
+    }
+    fmt.Println("DeleteById 后查到：", len(left), "条")
+}</code></pre>
+
+      <p><b>预期输出</b>（首次运行 / 删过 dev.db 后）：</p>
+      <pre><code>插入 Device： &amp;{1 AP1 100}
+插入 Site： &amp;{1 北京机房 华北}
+查 Device(name=AP1)： 1 条 AP1 100
+查 Site(region=华北)： 1 条 北京机房 华北
+UpdateById 后： AP1 199.9
+DeleteById 后查到： 0 条</code></pre>
+      <p>第 5 行是关键：<code>Name</code> 我们改成了「不该被改的名字」，但库里仍是 <code>AP1</code>——只有 <code>[]string{"price"}</code> 允许的列被写进去了。</p>
+
+      <p><b>四个易踩坑</b>：</p>
+      <table class="tbl">
+        <tr><th>坑</th><th>正确写法</th><th>原因</th></tr>
+        <tr><td>方法接收者忘带 <code>[T]</code></td><td><code>func (s *Store[T]) Insert(...)</code></td><td>泛型类型的方法必须把 <code>[T]</code> 写在接收者上；方法自身不能再声明类型参数</td></tr>
+        <tr><td><code>FindByWhere</code> 返回值</td><td><code>tmp := make([]*T, 0)</code> 再 <code>Find(&amp;tmp)</code></td><td>空结果给空切片而不是 nil；<code>Find</code> 必须传指针</td></tr>
+        <tr><td><code>UpdateById</code> 没带主键</td><td>obj 的 <code>ID</code> 必须有值</td><td><code>Model(obj)</code> 用主键拼 <code>WHERE id = ?</code>；缺主键 gorm 会报 <code>WHERE conditions required</code></td></tr>
+        <tr><td>表名从哪来</td><td><code>NewStore[Device](db)</code> 时由 T 决定</td><td>gorm 靠 <code>*T</code> 反射出 <code>devices</code> / <code>sites</code>，不用写 <code>TableName()</code></td></tr>
+      </table>
+
+      <p><b>思考题</b>：</p>
+      <ol>
+        <li><code>UpdateById</code> 时如果忘了给 obj 的主键（ID 还是 0），gorm 会怎么做？为什么这个行为是好事？</li>
+        <li><code>DeleteById(ctx, obj)</code> 里传一个「只填了 ID、其他字段为空」的 obj 可以吗？为什么？</li>
+        <li><code>Store[T]</code> 想再加一个 <code>FindById(ctx, obj *T)</code>，核心一行该写什么？和 <code>FindByWhere</code> 有什么区别？</li>
+      </ol>
+
+      <p><b>back 对照</b>：这 4 个方法就是 <code>gobase/modules/pgsql/postgresql.go</code> 里 <code>Insert</code> / <code>DeleteById</code> / <code>UpdateById</code> / <code>FindByWhere</code> 的核心一行；gobase 在此之上多了 <code>inTransaction(ctx)</code> 事务分支（第 3 节）和 <code>errors.WithStack</code> 堆栈包装（第 8 节）。</p>
+
+      <p><b>✅ 验收完成（2026-12-22）</b>——<code>code/16-repo/main.go</code> 任务 5/5 全过，输出 6 行与预期一致（<code>UpdateById 后： AP1 199.9</code>），<code>go vet</code> 通过。</p>
+      <p><b>思考题参考答案：</b></p>
+      <ul>
+        <li><b>① 忘了给主键</b> → gorm 报 <code>WHERE conditions required</code>（<code>ErrMissingWhereClause</code>）。这是保护：默认禁止无 WHERE 条件的全表 Update/Delete，免得一条语句把整张表改掉（真要全局更新得显式 <code>AllowGlobalUpdate</code>）。</li>
+        <li><b>② 只填 ID 的 obj</b> → 可以，而且这就是标准用法。<code>Delete(obj)</code> 按主键生成 <code>DELETE FROM sites WHERE id = ?</code>，其余字段根本不进 SQL。</li>
+        <li><b>③ FindById 核心一行</b> → <code>return s.db.WithContext(ctx).First(obj).Error</code>。区别不只是条数：<code>First</code> 查不到返回 <code>gorm.ErrRecordNotFound</code>，且结果回填进传入的 obj（obj 既当条件又当容器）；<code>FindByWhere</code> 返回 <code>[]*T</code>，查不到是空切片不报错。</li>
+      </ul>
+      <p><b>验收要点（值得记住的）：</b></p>
+      <ul>
+        <li>泛型方法接收者要写 <code>(s *Store[T])</code>；<code>T</code> 在 <code>NewStore[Device](db)</code> 那一刻确定，表名由 gorm 反射 <code>*T</code> 得出。</li>
+        <li>每个方法都带 <code>WithContext(ctx)</code>——对齐 gobase 的 ctx 传统（事务也藏在 ctx 里，见第 7 节）。</li>
+        <li>白名单更新这样验最直观：故意改两个字段、只放行一个，再查库看另一个字段没变。</li>
+      </ul>
+    </div>
+
+    <h2 id="l3">第三课 · casbin 权限与 MQTT <span class="chip done">已完成 · 2026-12-23 验收</span></h2>
+    <p class="sub">读 smb 的两套「外部通道」：① 权限策略怎么建模、存哪、谁来改；② HTTP 请求怎么经 MQTT 送到 NAT 后面的设备再原路回来。目标：看到 <code>/apiac</code> 或 <code>casbin_rule</code> 就能说出数据怎么流。</p>
+
+    <h3>1. casbin 全景：先记住一个反直觉的事实</h3>
+    <p>教科书里的 casbin 用法是「<code>e.Enforce(sub, obj, act)</code> 做 HTTP 鉴权」。smb 不是——打开 <code>internal/security/casbin/enforce.go</code> 第一眼就能看到：</p>
+    <pre><code>// enforce.go:19-23 源码注释原文
+// newWriterEnforcerNoDBLoad 管理用 Enforcer：不在初始化时从库中 LoadPolicy，也不在收到 watcher 消息时加载；
+// 仅通过 EnableAutoSave 走 adapter 增量写库，并依赖 Add/Remove 后的 watcher 通知其它实例。
+// ...
+// 本服务 EnableEnforce(false) 不做 HTTP 鉴权，继承 support 见 service/role_inheritance_util.go。
+
+e.EnableEnforce(false)   // enforce.go:37 —— 关掉 Enforce 鉴权！
+e.EnableAutoSave(true)   // :38 —— 但策略增删自动写库</code></pre>
+    <table class="tbl">
+      <tr><th>角色</th><th>在哪</th><th>干什么</th></tr>
+      <tr><td>鉴权执行者</td><td>ApiGateway（另一服务，共用同一套 model.conf + casbin_rule 表）</td><td>真正拦 HTTP 请求：<code>e.Enforce</code> 放行/拒绝</td></tr>
+      <tr><td>策略读写者</td><td>smb_server 的 <code>*casbin.Enforcer</code>（本套代码）</td><td><code>EnableEnforce(false)</code>：只增删查策略，如 <code>AddNamedGroupingPolicy("g", ...)</code>、<code>GetFilteredNamedGroupingPolicy("g2", ...)</code></td></tr>
+      <tr><td>角色继承</td><td><code>internal/service/role_inheritance_util.go</code></td><td>MSP/Org 上级角色在下级 scope 的有效角色，由应用层算</td></tr>
+    </table>
+    <p>这就是「读真实代码 vs 读教程」的差异：<b>smb 里的 Enforcer 是策略管理器，不是拦截器</b>。读代码时先搞清每个组件「在这套系统里被谁调用」。</p>
+
+    <h3>2. casbin 五个核心概念（model.conf 的四段）</h3>
+    <table class="tbl">
+      <tr><th>段落</th><th>写什么</th><th>smb 实例</th></tr>
+      <tr><td><code>[request_definition]</code></td><td>一次请求由哪几个要素组成</td><td><code>r = sub, obj, act</code>（谁、对哪个 URI、什么 HTTP 方法）</td></tr>
+      <tr><td><code>[policy_definition]</code></td><td>策略长什么样（几条规则类型就写几行）</td><td><code>p = sub, obj, act</code>、<code>p2 = obj, act</code>、<code>p3 = sub, obj, act</code></td></tr>
+      <tr><td><code>[role_definition]</code></td><td>角色（分组）关系</td><td><code>g = _, _, _</code>（用户, 域/scope, 角色）、<code>g2 = _, _</code>（用户, 全局角色）</td></tr>
+      <tr><td><code>[policy_effect]</code></td><td>多条策略命中几条才放行</td><td><code>e = some(where (p.eft == allow))</code>：任一条命中 allow 即放行</td></tr>
+      <tr><td><code>[matchers]</code></td><td>请求和策略怎么算匹配</td><td><code>m</code> / <code>m2</code> / <code>m3</code> 三个匹配器，分别配 p / p2 / p3</td></tr>
+    </table>
+    <p>一句话：<b>model.conf 是「规则怎么判」，策略表（casbin_rule）是「具体谁允许什么」</b>。同一个 model 可以换任意一套策略数据。</p>
+
+    <h3>3. model.conf 逐行读：p / p2 / p3 三种授权路径</h3>
+    <pre><code># ① 需要 scope（租户/组织/站点）的资源授权
+p = sub, obj, act
+m = (g(r.sub, keyGet2(r.obj, p.obj, "scope"), p.sub) || scopeRoleMatchInherited(r.sub, keyGet2(r.obj, p.obj, "scope"), p.sub))
+    &amp;&amp; keyMatch2(r.obj, p.obj) &amp;&amp; r.act == p.act
+
+# ② 登录即可访问的资源（不查角色、不查 scope）
+p2 = obj, act
+m2 = r.sub != "" &amp;&amp; keyMatch2(r.obj, p2.obj) &amp;&amp; r.act == p2.act
+
+# ③ 仅全局角色、不区 scope（平台级接口）
+p3 = sub, obj, act
+m3 = g2(r.sub, p3.sub) &amp;&amp; keyMatch2(r.obj, p3.obj) &amp;&amp; r.act == p3.act</code></pre>
+    <table class="tbl">
+      <tr><th>函数 / 写法</th><th>作用</th><th>举例</th></tr>
+      <tr><td><code>keyMatch2(实际URI, 策略模板)</code></td><td>路径模板匹配，<code>:scope</code> 匹配单段，<code>/*</code> 匹配后续任意段</td><td><code>/api/v1/sites/s_1</code> 匹配 <code>/api/v1/sites/:scope</code></td></tr>
+      <tr><td><code>keyGet2(实际URI, 策略模板, "scope")</code></td><td>按模板从实际 URI 里抠出名叫 <code>scope</code> 的那一段</td><td>从 <code>/api/v1/sites/s_1</code> 抠出 <code>s_1</code></td></tr>
+      <tr><td><code>g(用户, scope, 角色)</code></td><td>查 g 三元组：该用户在该 scope 下是否有此角色</td><td><code>g, alice, site_1, site_admin</code></td></tr>
+      <tr><td><code>g2(用户, 全局角色)</code></td><td>查 g2 二元组：用户是否有某全局角色</td><td><code>g2, alice, platform_admin</code></td></tr>
+      <tr><td><code>scopeRoleMatchInherited(...)</code></td><td>自定义函数：g 没命中时算上级继承（注释说明由 Gateway 注册）</td><td>MSP staff 在下级站点隐性拥有角色（见第 7 节业务层实现）</td></tr>
+    </table>
+    <p>为什么分 p / p2 / p3？因为三组策略的「授权条件」不同，而 casbin 的 <code>policy_effect</code> 只能写一条简单表达式。解法是调用方用 <code>EnforceContext</code> 指定 <code>(p, m)</code> 或 <code>(p2, m2)</code> 或 <code>(p3, m3)</code> 走不同分支（种子 SQL 头部注释给了示例）。</p>
+    <div class="callout pit">
+      <b>⚠️ 代码里有两份 model，别不知道看哪份</b>
+      <p>仓库里 <code>internal/security/casbin/model.conf</code> 是带详细注释的文件版；<code>enforce.go:58-83</code> 的 <code>modelPath()</code> 用 <code>model.NewModelFromString(...)</code> 把同样内容写成了一个 Go 字符串常量，实际 <code>NewEnforcer(modelPath(), adapter)</code> 用的是<b>字符串版</b>。改规则时两处要同步（两处 matcher 逻辑一致，只有注释差异）。</p>
+    </div>
+
+    <h3>4. Enforcer 怎么造出来：<code>enforce.go</code> 精读</h3>
+    <pre><code>func newWriterEnforcerNoDBLoad(Logger, db, redis_addr, redis_passwd, redis_channel, redis_db) *casbin.Enforcer {
+    // ① Redis watcher：多实例策略变更广播
+    watcher := newRedisWatcher(redis_addr, redis_passwd, redis_channel, redis_db)
+
+    // ② 存储适配器：策略存在 PostgreSQL 的 casbin_rule 表
+    writerAdapter, err := gormadapter.NewFilteredAdapterByDB(db, "", "casbin_rule")
+
+    // ③ 创建 Enforcer：model + adapter
+    e, err := casbin.NewEnforcer(modelPath(), writerAdapter)
+
+    e.EnableEnforce(false)   // 不做 HTTP 鉴权
+    e.EnableAutoSave(true)   // Add/Remove 策略时自动写库
+
+    // ④ watcher 回调：收到别的实例的通知 → 重新从库里 LoadPolicy
+    e.SetWatcher(watcher)
+    watcher.SetUpdateCallback(func(string) { _ = e.LoadPolicy() })
+
+    // ⑤ 首次加载策略到内存
+    _ = e.LoadPolicy()
+    return e
+}</code></pre>
+    <table class="tbl">
+      <tr><th>步骤</th><th>API</th><th>作用 / 坑</th></tr>
+      <tr><td>①</td><td><code>newRedisWatcher(...)</code>（watcher.go:16）</td><td>Redis 发布订阅，channel 缺省 <code>"casbin-policy-change"</code>。某实例改了策略 → 广播 → 其它实例回调里 <code>LoadPolicy()</code> 重载内存</td></tr>
+      <tr><td>②</td><td><code>gormadapter.NewFilteredAdapterByDB(db, "", "casbin_rule")</code></td><td>把策略读写落到 gorm 数据库表（这里用 smb 的 <code>*gorm.DB</code>，由 fx 注入）</td></tr>
+      <tr><td>③</td><td><code>casbin.NewEnforcer(model, adapter)</code></td><td>把 model.conf 的规则 + adapter 的存储绑到一个 Enforcer 上</td></tr>
+      <tr><td>④</td><td><code>SetWatcher</code> + <code>SetUpdateCallback</code></td><td>多实例部署时保持策略内存一致；<b>注释警告</b>：没加载全量策略时禁止调 <code>SavePolicy()</code>，否则会用不完整的内存覆盖整张表</td></tr>
+      <tr><td>⑤</td><td><code>LoadPolicy()</code></td><td>启动时把 casbin_rule 加载进内存</td></tr>
+    </table>
+    <p>fx 接线在 <code>casbin/di.go</code>（阶段 7 第一课的实战用例）：</p>
+    <pre><code>type Params struct {
+    fx.In
+    DB     *gorm.DB `name:"pgsql"`   // 按 tag 名字拿指定 *gorm.DB
+    Cfg    *config.Config
+    Logger log.Logger
+}
+func NewCasbin(params Params) *casbin.Enforcer {
+    return newWriterEnforcerNoDBLoad(params.Logger, params.DB, params.Cfg.CasBin.Redis.Addr, ...)
+}
+func Options() fx.Option { return fx.Options(fx.Provide(NewCasbin)) }</code></pre>
+    <p>整个 <code>casbin.Options()</code> 被 <code>security/di.go:39-48</code> 的 <code>Module("websecurity", ...)</code> 收编，再被 <code>cmd/boot.go</code> 的 <code>container.Add(security.Module())</code> 挂进 fx 容器。</p>
+
+    <h3>5. 策略长在哪：<code>casbin_rule</code> 表</h3>
+    <p>种子文件 <code>docs/init_script/casbin_rule_init_smb30.sql</code>（2253 行，按 API 矩阵生成）开头就是标准 casbin 表结构：</p>
+    <pre><code>CREATE TABLE IF NOT EXISTS casbin_rule (
+    id   BIGSERIAL PRIMARY KEY,
+    ptype VARCHAR(100) NOT NULL,   -- p / p2 / p3 / g / g2
+    v0    VARCHAR(512),            -- ① 角色 / 用户 / 路径模板
+    v1    VARCHAR(512),            -- ② 路径模板 / scope / 角色
+    v2    VARCHAR(512),            -- ③ HTTP 方法 / 角色
+    v3    VARCHAR(512), v4 ..., v5 ...
+);</code></pre>
+    <p>每一种 <code>ptype</code> 对应一行策略（v0/v1/v2 的列含义由 model.conf 里定义的字段顺序决定）：</p>
+    <pre><code>-- p：角色 + URI 模板 + HTTP 方法（最主力）
+('p', 'msp_owner', '/api/v1/audit/operation-logs/msp/:scope', 'GET')
+
+-- p2：登录即可
+('p2', '/api/v1/alert-email/types', 'GET')
+
+-- p3：平台全局角色
+('p3', 'platform_admin', '/api/v1/audit/operation-logs', 'GET')
+
+-- g2：用户 ↔ 全局角色（seed 里有 demo platform_admin 的 INSERT ... SELECT）
+('g2', '&lt;user_id&gt;', 'platform_admin')</code></pre>
+    <p><b>g 三元组不在种子 SQL 里</b>（种子 SQL 开头注释明确：DELETE 只清理 p/p2/p3）。<code>g, 用户, scope, 角色</code> 由业务运行时写入——见下一节。</p>
+
+    <h3>6. 策略谁在改、谁在查：两个真实调用点</h3>
+    <p><b>写：<code>scopelifecycle/lifecycle.go</code>（授予资源角色）</b></p>
+    <pre><code>// lifecycle.go:60-76 附近
+func (l *Lifecycle) syncAddCasbinG(userID, resourceID, role string) error {
+    if l.enforcer == nil {
+        return errcode.ServerError
+    }
+    ok, err := l.enforcer.AddNamedGroupingPolicy("g", userID, resourceID, role)
+    ...
+}
+
+func (l *Lifecycle) syncRemoveCasbinG(userID, resourceID, role string) error {
+    ok, err := l.enforcer.RemoveNamedGroupingPolicy("g", userID, resourceID, role)
+    ...
+}
+
+// GrantResourceRole 外层包了 runInTransaction（DB 事务 + Casbin g 一起成功失败）
+func (l *Lifecycle) GrantResourceRole(ctx, userID, resourceID, role, delegationID) error {
+    return l.runInTransaction(ctx, func(txCtx context.Context) error {
+        if err := l.upsertResourceBinding(txCtx, userID, resourceID, role, delegationID); err != nil { ... }
+        ...
+    })
+}</code></pre>
+    <p>要点：<code>AddNamedGroupingPolicy("g", ...)</code> 的 <code>"g"</code> 就是 model.conf 里的 <code>g</code> 段名；开了 <code>EnableAutoSave(true)</code> 后这条调用会直接写进 <code>casbin_rule</code>（并触发 watcher 通知其它实例）。</p>
+    <p><b>读：service 层拿 Enforcer 当「角色查询器」</b></p>
+    <pre><code>// resource_permission_util.go:73-87 —— 从 g2 拿用户全局角色
+policies, _ := enforcer.GetFilteredNamedGroupingPolicy("g2", 0, userID)
+for _, p := range policies { roles = append(roles, p[1]) }
+
+// resource_permission_util.go:141-152 —— 是否平台人员
+func isPlatformStaff(enforcer *casbin.Enforcer, userID string) bool {
+    policies, _ := enforcer.GetFilteredNamedGroupingPolicy("g2", 0, userID)
+    for _, p := range policies {
+        if len(p) >= 2 &amp;&amp; (p[1] == "platform_admin" || p[1] == entity.PlatformSupport) {
+            return true
+        }
+    }
+    return false
+}
+
+// siteservice.go:1631 —— 按 scope 过滤 g 三元组
+mspPolicies, _ := s.casbinEnforcer.GetFilteredNamedGroupingPolicy("g", 0, userID, mspDomainID)</code></pre>
+    <p><code>GetFilteredNamedGroupingPolicy("g", 0, userID)</code> 的第二个参数 <code>0</code> 是字段下标：从 <code>v0</code>（用户列）开始匹配。</p>
+
+    <h3>7. 应用层角色继承：<code>RolesForScope</code></h3>
+    <p>既然 enforcer 不做鉴权，那「MSP 管理员能不能看下级站点的数据」这种判断在哪做？在 <code>service/role_inheritance_util.go</code>（99 行）：</p>
+    <pre><code>// impliedRolesForScope 返回上级角色在目标 scope 上隐式具备的角色
+//   MSP owner/admin → org 上具备 org_admin；site 上具备 site_admin
+//   Org owner/admin → site 上具备 site_admin
+// 系统保留 org（默认组织）跳过；super admin 不做隐式继承
+func impliedRolesForScope(byID map[string][]string, scopeID, orgID, mspDomainID string) []string {
+    switch {
+    case strings.HasPrefix(scopeID, entity.OrgIDPrefix):
+        if hasAnyRole(byID[mspDomainID], entity.MSPDomainRoleOwner, entity.MSPDomainRoleAdmin) {
+            return []string{entity.OrganizationRoleAdmin}
+        }
+    case strings.HasPrefix(scopeID, entity.SiteIDPrefix):
+        var implied []string
+        if hasAnyRole(byID[orgID], entity.OrganizationRoleOwner, entity.OrganizationRoleAdmin) {
+            implied = append(implied, entity.SiteRoleAdmin)
+        }
+        if mspDomainID != "" &amp;&amp; hasAnyRole(byID[mspDomainID], entity.MSPDomainRoleOwner, entity.MSPDomainRoleAdmin) {
+            implied = append(implied, entity.SiteRoleAdmin)
+        }
+        return implied
+    }
+    return nil
+}
+
+// RolesForScope = 直接角色（资源表 + g2 全局） ∪ 隐式继承角色，并把 *_owner 投影成 *_admin
+func (u *UserListRoles) RolesForScope(scopeID, orgID, mspDomainID string) []string {
+    direct := u.RolesFor(scopeID)
+    implied := impliedRolesForScope(u.byID, scopeID, orgID, mspDomainID)
+    return publicDisplayRoles(mergeUserRoles(direct, implied))
+}</code></pre>
+    <table class="tbl">
+      <tr><th>函数</th><th>文件:行</th><th>作用</th></tr>
+      <tr><td><code>LoadUserListRoles</code></td><td>resource_permission_util.go:21</td><td>加载用户全局角色（g2）+ 每个 resource_id 的角色（resource 表），得到 <code>UserListRoles</code></td></tr>
+      <tr><td><code>RolesForScope</code></td><td>role_inheritance_util.go:67</td><td>列表接口用来给每条站点算「我在这个 scope 是什么角色」（siteservice.go:1407 / 1741 / 2023）</td></tr>
+      <tr><td><code>publicDisplayRoles</code></td><td>role_inheritance_util.go:77</td><td>软废弃的 <code>*_owner</code> 对外统一投影为 <code>*_admin</code>（测试断言过：对外不返回 org_owner）</td></tr>
+    </table>
+
+    <h3>8. 一个「文件在但没生效」的例子：urlPermissionInterceptor</h3>
+    <p><code>internal/security/interceptors/urlpremissioninterceptor.go</code>（135 行）是一套更老的 URL 权限拦截器：</p>
+    <pre><code>// checkPermission 核心逻辑（:76-116 缩略）
+for _, upd := range up.upds {                       // 遍历所有 URL 策略
+    ismatch, _ := regexp.MatchString(upd.urlPattern, url)   // 正则匹配路径
+    if ismatch {
+        for _, p := range upd.permissions {         // 逐个检查需要的权限
+            ...
+            if method == http.MethodGet &amp;&amp; !strings.Contains(string(p), "query") {
+                continue                            // GET 只需要 query 权限
+            }
+            if p == permission.ANONYMOUS { continue }
+            return false
+        }
+        return true
+    }
+}
+// 没匹配到任何策略：匿名用户拒绝，登录用户默认放行
+return tok.Name != ""</code></pre>
+    <p>它在 <code>interceptors/di.go:92-104</code> 注册了几条匿名策略（<code>/api/v1/version...</code>、<code>/api/v1/ui-language</code>、aiws ws 等）。但是打开 <code>api/restserver.go:32-39</code>：</p>
+    <pre><code>func (r *RestServer) Start() {
+    apiV1 := r.engine.Group(pkg.HTTPAPIV1GROUP)
+    //apiV1.Use(r.webSecurity.SecurityWithLocalAuth)   // ← 被注释掉了！
+    if r.gatewayDeviceDemoMW != nil {
+        apiV1.Use(r.gatewayDeviceDemoMW)
+    }
+    ...
+}</code></pre>
+    <div class="callout pit">
+      <b>⚠️ 读真实代码的规矩：文件存在 ≠ 代码生效</b>
+      <p>这条拦截器链（session → audit → exceptionTranslate → login → urlPermission）目前<b>没有挂到主路由</b>，HTTP 鉴权在外部的 Gateway。判断一个组件是否生效的方法：全局搜它的<b>调用方</b>（如 <code>SecurityWithLocalAuth</code> 或 <code>Use(</code>），找不到调用链就当「历史代码/参考实现」看，别当主流程讲给别人。</p>
+    </div>
+
+    <h3>9. JS 对照 + back 读法路线（casbin 部分）</h3>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p><b>相同点</b>：casbin 有官方 JS 版（node-casbin），<code>model.conf</code> 和策略表前后端通用；思路和前端「角色 → 菜单/按钮权限」的表驱动鉴权一样（你在 smb_web 见过的权限体系后端就是这套）。</p>
+      <p><b>不同点</b>：前端权限只管「显不显示」，后端权限是安全边界（改前端绕不过）；casbin 把「模型（rule）」和「数据（policy 行）」分离，加接口通常只加数据不加代码。</p>
+      <p><b>易踩坑</b>：别以为 <code>EnableEnforce(false)</code> 是有 bug——这是这套系统把「判」和「管」拆给了 Gateway 与 smb 两个进程。看到 <code>Enforce</code> 没被调用，先查架构分工。</p>
+    </div>
+    <div class="callout back">
+      <b>back 对照 · 改权限需求时怎么读</b>
+      <p><b>① 新增一个接口要配权限</b>：查 <code>docs/init_script/casbin_rule_init_smb30.sql</code> 里同类接口的 <code>p</code> 行（角色 + <code>:scope</code> 模板 + METHOD）→ 按格式加一行 → 重新执行 seed 或让 Enforcer <code>AddPolicy</code>。</p>
+      <p><b>② 某用户为什么能看这个站点</b>：<code>siteservice.go</code> 里搜 <code>RolesForScope</code> → 读 <code>role_inheritance_util.go</code> 的 <code>impliedRolesForScope</code> → 再看 <code>resource_permission_util.go</code> 的 <code>LoadUserListRoles</code>（g2 + resource 表）。</p>
+      <p><b>③ 授权时怎么落策略</b>：<code>scopelifecycle/lifecycle.go</code> 的 <code>GrantResourceRole</code> → <code>AddNamedGroupingPolicy("g", ...)</code>。</p>
+      <p><b>④ 策略改了别的实例没生效</b>：看 <code>casbin/watcher.go</code> + <code>enforce.go:40-50</code> 的 watcher 回调（Redis 频道、<code>LoadPolicy</code>）。</p>
+    </div>
+
+    <h3>10. 第二部分的入口：为什么设备要走 MQTT</h3>
+    <p>AC 设备部署在客户的<b>内网/NAT 后面</b>，没有公网 IP，云端 smb_server 没法直接 HTTP 连它。解法反过来：<b>设备主动连云端 MQTT Broker 并订阅自己的主题</b>；云端要调设备的 HTTP API 时，把「一个 HTTP 请求」序列化成 MQTT 消息发出去，设备收到后在本地发 HTTP 请求、再把响应序列化发回来。</p>
+    <pre><code>浏览器/前端
+   │ HTTP  /apiac/api/v1/...
+   ▼
+smb_server（gin）── Publish ──▶ MQTT Broker（VerneMQ）──▶ AC 设备
+   ▲                                                        │ 本地 HTTP 请求
+   │                                                        ▼
+   └──────────────  BLPop 等到响应 ◀── Publish ◀──────── AC 本地 HTTP 服务</code></pre>
+    <p>涉及文件（全部在 <code>D:\project\back\smb</code>）：</p>
+    <table class="tbl">
+      <tr><th>文件</th><th>角色</th></tr>
+      <tr><td><code>smb_server/api/restserver.go</code></td><td>挂 <code>/apiac</code> 路由组 + 通配路由</td></tr>
+      <tr><td><code>smb_server/internal/controller/controller.go</code></td><td><code>HTTPOverMQTT</code> 入口 handler</td></tr>
+      <tr><td><code>smb_server/internal/service/httpagent/proxy.go</code></td><td>组装请求、写回响应（<code>HTTPProxy</code>）</td></tr>
+      <tr><td><code>smb_server/internal/service/httpagent/httpagentservice.go</code></td><td>发 MQTT + 阻塞等响应 + 静态资源缓存</td></tr>
+      <tr><td><code>smb_server/internal/model/msg/request.go</code> / <code>response.go</code></td><td><code>MRequest</code> / <code>MResponse</code>：一个 HTTP 请求/响应的 MQTT 侧结构</td></tr>
+      <tr><td><code>smb_server/internal/service/cache/memblock/memblock.go</code></td><td>按 SID 阻塞取结果（Redis RPush / BLPop）</td></tr>
+      <tr><td><code>smb_server/mqtt/subscriber.go</code> / <code>di.go</code></td><td>订阅各 topic、按 method 分发给业务服务</td></tr>
+      <tr><td><code>gobase/modules/mqtt/mqtt.go</code></td><td>MQTT 客户端封装（paho），<code>Publish</code> / <code>Subscribe</code></td></tr>
+    </table>
+
+    <h3>11. Topic 约定：消息走哪个「频道」</h3>
+    <p>常量都在 <code>internal/model/entity/entity.go:6-30</code>，挑和代理相关的：</p>
+    <table class="tbl">
+      <tr><th>常量</th><th>值</th><th>方向 / 用途</th></tr>
+      <tr><td><code>TOPIC_HTTP_RQST</code></td><td><code>"http/request"</code></td><td>smb → 设备：发布时拼上 MAC：<code>http/request/&lt;ACMAC&gt;</code>（httpagentservice.go:71）</td></tr>
+      <tr><td><code>TOPIC_HTTP_RESP</code></td><td><code>"http/response"</code></td><td>设备 → smb：设备把 HTTP 响应发回来，subscriber 订阅它</td></tr>
+      <tr><td><code>TOPIC_AC_COMMON</code></td><td><code>"AC/CSPAC"</code></td><td>AC 注册 / 基础信息 / 版本查询等，按 <code>method</code> 分流</td></tr>
+      <tr><td><code>TOPIC_AC_WILL</code></td><td><code>"AC/WILL"</code></td><td>设备遗嘱消息（掉线时 broker 代发）→ 离线处理服务</td></tr>
+      <tr><td><code>TOPIC_OPT_AC</code></td><td><code>"OPT/AC"</code></td><td>AP 上下线事件 / 运维上报</td></tr>
+    </table>
+    <p><b>共享订阅</b>（<code>$share/&lt;组&gt;/&lt;topic&gt;</code>）：smb 订阅时并不是直接订 topic，而是 <code>subscriber.go:43-48</code>：</p>
+    <pre><code>func shareTopic(topic string) string {
+    // OPT/AC 与 monitgw 共用且其订阅在先：若落在同一共享组会被 VerneMQ 在订阅者间分流（互相丢消息）
+    // → OPT/AC 必须用 smbserver 独立共享组；其余沿用空组约定
+    if topic == entity.TOPIC_OPT_AC {
+        return "$share/smbserver/" + topic
+    }
+    return "$share//" + topic
+}</code></pre>
+    <p>共享订阅 = 同一个组里的多个订阅者<b>只有一个</b>会收到这条消息（类比 Kafka consumer group 的负载均衡）。所以「两个服务监听同一 topic」必须分不同组，否则消息会被瓜分而不是各拿一份——注释里记的就是这个真实事故的教训。</p>
+
+    <h3>12. 全链路六步：一个 <code>/apiac</code> 请求的一生</h3>
+    <p><b>① 路由：通配整个 <code>/apiac</code> 组（restserver.go:53-57, 72）</b></p>
+    <pre><code>apiac := r.engine.Group(pkg.HTTPAPIAPIAC)    // pkg.HTTPAPIAPIAC = "/apiac"
+r.groups[pkg.HTTPAPIAPIAC] = apiac
+if r.platformSiteAccessMW != nil { apiac.Use(r.platformSiteAccessMW) }
+...
+apiac.Any("/*path", r.homMQTTController.HTTPOverMQTT)   // Any = 所有 HTTP 方法</code></pre>
+    <p><b>② Controller：读 MAC、剥前缀、交给代理（controller.go:33-63）</b></p>
+    <pre><code>func (c *HTTPOverMQTTController) HTTPOverMQTT(g *gin.Context) {
+    defer func() { if err := recover(); err != nil { ... } }()   // 防 panic 打挂连接
+
+    acmac := httpagent.ACMACFromGin(g)          // 读请求头 ACMAC / acmac（大小写都认）
+    if acmac == "" { pkg.RetJSON(g, errcode.FormatMACError, nil); return }
+
+    uri := trimApiacPrefix(g.Request.URL.RequestURI())   // "/apiac/api/v1/x?q=1" → "/api/v1/x?q=1"
+
+    resp, code := c.httpProxy.ProxyHTTPRequest(g.Request.Context(), g.Request, acmac, httpagent.ProxyOptions{
+        RequestURI:  uri,
+        CheckOnline: false,
+    })
+    ...
+    httpagent.WriteProxyResponse(g, resp, code)   // 把设备响应写回前端
+}</code></pre>
+    <p><b>③ Proxy：规范化 + 组请求（proxy.go:48-85）</b></p>
+    <pre><code>func (p *HTTPProxy) ProxyHTTPRequest(ctx, httpReq, acmac, opts) (*msg.MResponse, errcode.ErrCode) {
+    acmac = NormalizeACMAC(acmac)                      // 去空格转大写
+    if opts.CheckOnline { ... p.checker.AcStatus(...) } // 需要时先查设备在线，离线直接 ACDeviceOffline
+
+    mReq, err := BuildMRequest(httpReq, acmac, opts.RequestURI)   // 见下
+    resp, err := p.agent.RecHTTPReq(ctx, mReq)          // 发出去 + 等回来
+    ...
+    return resp, errcode.Success
+}</code></pre>
+    <p><code>BuildMRequest</code> → <code>req.FromHTTPRequest(httpReq)</code>（request.go:82）把 HTTP 请求塞进 <code>MRequest</code>：</p>
+    <pre><code>type MRequest struct {
+    SID        uuid.UUID      `json:"SID"`        // ★ 关联 ID：请求和响应用它配对
+    Time       int64          `json:"Time"`
+    Method     string         `json:"Method"`     // GET / POST ...
+    Header     Header         `json:"Header"`
+    RequestURI string         `json:"RequestURI"` // 目标设备上的路径（已剥 /apiac）
+    Body       []byte         `json:"Body"`
+    Token      string         `json:"Token"`
+    MacAddress string         `json:"-"`          // 走 topic 后缀，不进 JSON
+}
+
+// FromHTTPRequest 关键几行
+req.SID = uuid.New()       // 每次请求生成唯一 uuid
+req.Time = time.Now().Local().UnixNano() / 1e6
+req.Method = r.Method
+req.Body, _ = ioutil.ReadAll(r.Body)
+h.FromHttpHeader(r.Header)</code></pre>
+    <p><b>④ 发 MQTT + 阻塞等响应（httpagentservice.go:32-95）</b></p>
+    <pre><code>func (p *HTTPAgentServic) RecHTTPReq(ctx context.Context, req *msg.MRequest) (*msg.MResponse, error) {
+    // 0) 静态资源缓存：命中直接返回，不打设备
+    resp, err := p.staticResourceService.GetCache(ctx, req)
+    if err != nil { return nil, ... }
+    if resp != nil { return resp, nil }
+
+    // 1) 序列化成 JSON，发到设备专属 topic
+    reqJson, _ := req.ToJSON()
+    p.versionReporter.Publish(entity.TOPIC_HTTP_RQST+"/"+req.MacAddress, 0, false, reqJson)
+
+    // 2) 阻塞等：按 SID 取响应（Redis BLPop，见第 13 节）
+    respStr, err := p.memBlockService.GetMemBlcok(ctx, req.SID.String())
+    if err != nil { return nil, fmt.Errorf("wait mqtt response err: %v", err) }
+
+    // 3) 反序列化 + 尝试缓存静态资源
+    resp = new(msg.MResponse)
+    _ = resp.FromJSON(respStr)
+    p.staticResourceService.SetCache(ctx, req, resp)
+    return resp, nil
+}</code></pre>
+    <p><b>⑤ 设备回响应 → Subscriber 接住（subscriber.go:52-54, httpagentservice.go:97-130）</b></p>
+    <pre><code>// subscriber.go:52-54  topicMaps 里这一项
+entity.TOPIC_HTTP_RESP: func(topic string, payload []byte) {
+    _ = s.httpAgentServ.Process(context.Background(), payload)
+},
+
+// httpagentservice.go:109-130
+func (p *HTTPAgentServic) Process(ctx context.Context, payload []byte) errcode.ErrCode {
+    rsp := new(msg.MResponse)
+    if err := rsp.FromBytes(payload); err != nil { ... }
+    p.RecMQTTReq(ctx, rsp)   // → SetMemBlcok(ctx, rsp.SID.String(), json)
+    return errcode.Success
+}</code></pre>
+    <p><code>MResponse</code> 同样带 <code>SID uuid.UUID</code>（response.go:13）——设备原样回带请求的 SID，云端才认得它等的是哪一条。</p>
+    <p><b>⑥ 唤醒 + 写回前端（proxy.go:199-223）</b></p>
+    <pre><code>func WriteProxyResponse(c *gin.Context, resp *msg.MResponse, code errcode.ErrCode) {
+    if code != errcode.Success { pkg.RetJSON(c, code, nil); return }
+    // 设备侧内部错误码 10101 → 云端 DeviceInternalError，不透传设备码
+    ...
+    resp.CopyHTTPHeader(c.Writer.Header())   // 把设备的响应头拷回来
+    c.Writer.WriteHeader(resp.StatusCode)    // 把设备的状态码写出去
+    c.Writer.Write(resp.Body)                // 把设备的响应体写出去
+}</code></pre>
+    <p>第 ④ 步里 <code>GetMemBlcok</code> 拿到值的瞬间，就是第 ⑤ 步 <code>SetMemBlcok</code> 被调用的瞬间——两个 goroutine（HTTP 处理协程 / MQTT 订阅回调协程）通过 Redis 的阻塞列表完成了「请求-响应配对」。</p>
+
+    <h3>13. 配对与超时：SID + Redis BLPop（不是进程内 channel）</h3>
+    <pre><code>// memblock/memblock.go
+const (
+    default_blockcache_key_expire_second = 1 * 60   // 结果 key 的 TTL 60 秒
+    default_blockget_second              = 1 * 60   // 阻塞等待上限 60 秒
+)
+
+// 设备响应到了：右推一个元素（key = SID）
+func SetMemBlcok(ctx, key, value string) error {
+    obj := &entity.AbstractCache{Col: "memblcok", Key: key, Value: value}
+    return r.cacheRepo.RPushWithOption(ctx, obj, opts)   // RPush
+}
+
+// 等响应：左弹，没元素就阻塞到超时
+func GetMemBlcok(ctx, key string) (string, error) {
+    ... // 如果 ctx 有 deadline，用 deadline 作 TTL，否则 60 秒
+    ret, err := r.cacheRepo.BLPop(ctx, key, opts)   // BLPOP
+    if ret == nil { return "", errors.New("maybe timeout") }
+    return ret.Value, nil
+}</code></pre>
+    <table class="tbl">
+      <tr><th>问题</th><th>答案</th></tr>
+      <tr><td>怎么配对？</td><td><code>MRequest.SID</code>（uuid）→ 设备在 <code>MResponse.SID</code> 原样回带 → 服务端用同一个 SID 做 key 存取</td></tr>
+      <tr><td>为什么用 Redis 而不是 Go channel？</td><td>smb_server 多实例部署：发布请求的可能在实例 A、MQTT 订阅可能连在实例 B。Redis 是共享存储，任意实例都能 <code>BLPop</code> 到结果；进程内 channel 只在单进程内有效</td></tr>
+      <tr><td>超时怎么办？</td><td><code>BLPop</code> 超过 TTL（默认 60 秒 / ctx deadline 优先）返回空 → <code>maybe timeout</code> → 上层转 ServerError 给前端</td></tr>
+      <tr><td>超时之后设备才回</td><td>响应会 <code>RPush</code> 成一个没人消费的 key，靠 60 秒 TTL 自动过期清理；不会串到别的请求（SID 不同）</td></tr>
+      <tr><td>调试怎么看</td><td>日志搜 <code>HTTPAgentServiceImpl#RecHTTPReq</code>，<code>sid=</code> 打的是 SID 前 8 位（<code>GetShortID()</code>）</td></tr>
+    </table>
+    <div class="callout js">
+      <b>JS 对照 · SID + BLPop</b>
+      <p>本质就是「<code>const pending = new Map&lt;id, resolve&gt;()</code>：发请求前 <code>pending.set(id, resolve)</code>，响应到了 <code>pending.get(id)?.()</code>」——只是 Go 侧把 Map 换成了 Redis 列表、<code>await</code> 换成了 <code>BLPop</code> 阻塞。<b>HTTP-over-MQTT 没有原生的请求-响应语义（MQTT 是 pub/sub），必须自己造 correlation id 配对</b>，这和 WebSocket 上做 RPC 是一回事。</p>
+    </div>
+
+    <h3>14. Subscriber：MQTT 消息的「总机」</h3>
+    <p><code>mqtt/di.go</code> 用 fx.In 一次性注入 20 多个业务服务（阶段 7 第一课 fx.In 的又一个大用例）：</p>
+    <pre><code>type SubscriberParams struct {
+    fx.In
+    RegisterService      *register.RegisterService
+    HTTPAgentServ        *httpagent.HTTPAgentServic
+    AutoReportService    *autoreport.AutoReportService
+    RemoteSSHService     *remotessh.Service `optional:"true"`   // optional：没有也能启动
+    ...
+    MQCli                *mqtt.Client
+    Logger               log.Logger
+}
+func NewSubscriber(params SubscriberParams) *Subscriber { ... }
+
+func Module() fx.Option {
+    return fx.Module("mqtt",
+        fx.Provide(NewMqttBroker),   // *mqtt.Client 满足 dep.MqttPublisher 接口
+        fx.Provide(NewSubscriber),
+    )
+}</code></pre>
+    <p><b>统一接口</b>（dep.go:22）：</p>
+    <pre><code>type CommonService interface {
+    Process(ctx context.Context, payload []byte) errcode.ErrCode
+}</code></pre>
+    <p>每个业务服务（register / autoreport / offline / httpagent / apSnapshot…）都实现 <code>Process</code>，Subscriber 只负责「按 topic + method 路由到哪个 Process」：</p>
+    <pre><code>// reSubscribe()（subscriber.go:50-241）：topic → 处理函数 的 map（节选）
+topicMaps := map[string]func(topic string, payload []byte){
+    entity.TOPIC_HTTP_RESP: func(topic string, payload []byte) {
+        _ = s.httpAgentServ.Process(context.Background(), payload)
+    },
+    entity.TOPIC_AC_COMMON: func(topic string, payload []byte) {
+        msgHeader := dto.MsgHeader{}
+        if err := hanjson.Unmarshal(payload, &msgHeader); err != nil { ...; return }
+        switch msgHeader.Method {
+        case dto.MethodACRegistration:          // AC 注册
+            err := s.acRegistServ.Process(context.Background(), payload)
+            // 注册结果再发回设备：topic "AC/"+MAC
+            s.mqcli.Publish("AC/"+msgHeader.MACAddress, 0, false,
+                string(hanjson.Marshal(s.makeCommRespMsg(msgHeader, err))))
+        case dto.MethodACBaseInfo:
+            _ = s.autoReportServ.Process(context.Background(), payload)
+        case dto.APACGetVersionURL:
+            _ = s.versionServ.Process(context.Background(), payload)
+            go s.deviceUpgradeStatusServ.Process(context.Background(), payload)  // 重活丢 goroutine
+            go s.strategyUpgradeStageServ.Process(context.Background(), payload)
+        default:
+            s.logger.Infof(context.Background(), "MqttHandler: unknown message %+v\n", string(payload))
+        }
+    },
+    entity.TOPIC_AC_WILL:       func(topic, payload) { ... s.offlineServ.Process(...) },
+    entity.TOPIC_SW_STATUS:     func(topic, payload) { ... 按 method 分流 register/heartbeat/will },
+    // ... 共 15 个 topic
+}
+
+// 先退订再订阅（幂等：重连/热更新时重新挂钩）
+for topic := range topicMaps { s.mqcli.Unsubscribe(shareTopic(topic)) }
+for topic, handler := range topicMaps { s.mqcli.Subscribe(shareTopic(topic), 0, handler) }</code></pre>
+    <table class="tbl">
+      <tr><th>分发方式</th><th>例子</th><th>说明</th></tr>
+      <tr><td>按 topic 直接路由</td><td><code>TOPIC_HTTP_RESP</code> → <code>httpAgentServ.Process</code></td><td>topic 本身就代表一种消息</td></tr>
+      <tr><td>按 <code>method</code> 再分流</td><td><code>TOPIC_AC_COMMON</code> → registration / baseInfo / version…；<code>TOPIC_SW_*</code> 同理</td><td>payload 先 Unmarshal 出 <code>dto.MsgHeader{Method, MACAddress, MessageID...}</code>，按 <code>switch msgHeader.Method</code> 分给不同服务</td></tr>
+      <tr><td>同步 / 异步</td><td>普通：<code>_ = svc.Process(...)</code>；重活：<code>go svc.Process(...)</code></td><td>一个回调里要触发多个服务时，用 <code>go</code> 并行（如 subscriber.go:71-72）</td></tr>
+    </table>
+    <p>MQTT 客户端在 <code>gobase/modules/mqtt/mqtt.go</code>（阶段 7 精读基础库）：<code>Client.Subscribe(topic, qos, handler)</code> / <code>Publish(topic, qos, retained, payload)</code> / <code>Unsubscribe</code>；内部基于 paho，支持自动重连后 <code>resubscribe()</code> 重新订阅所有已记录的 topic（<code>subscriptions sync.Map</code>）。</p>
+    <p>还有第二条入口 <code>MqttHandler(ctx, topic, msg)</code>（subscriber.go:243-267）：旧版的分发函数（只处理 HTTP_RESP 和 AC_COMMON 的 4 个 method），保留着供测试/兼容；读代码时注意 <code>reSubscribe</code> 才是现在 <code>Start()</code> 走的路。</p>
+
+    <h3>15. JS 对照 + back 读法路线（MQTT 部分）</h3>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p><b>相同点</b>：MQTT ≈ WebSocket 的发布/订阅版，topic ≈ 频道/事件名，<code>Publish</code> ≈ <code>socket.emit(event, data)</code>，<code>Subscribe</code> ≈ <code>socket.on(event, handler)</code>；<code>$share</code> 共享订阅 ≈ 多实例消费组（只有一个实例收到）。</p>
+      <p><b>不同点</b>：MQTT 没有「请求-响应」内置语义，必须自带 <code>SID</code> 配对（类比 WebSocket RPC 的 <code>id</code>）；Go 侧服务端阻塞等结果用的是 Redis <code>BLPop</code>，不是 JS 的 Promise。</p>
+      <p><b>易踩坑</b>：同一 topic 两个服务监听一定要分不同 <code>$share</code> 组（不然互相抢消息丢消息）；<code>MRequest.MacAddress</code> 是 <code>json:"-"</code>，走 topic 后缀不进 JSON，别在 payload 里找它。</p>
+    </div>
+    <div class="callout back">
+      <b>back 对照 · 顺藤摸瓜读一条链路</b>
+      <p><b>① 入口</b>：<code>api/restserver.go:53-57,72</code> → <code>apiac.Any("/*path", HTTPOverMQTT)</code>。</p>
+      <p><b>② handler</b>：<code>internal/controller/controller.go:33</code> <code>HTTPOverMQTT</code>（读 ACMAC 头 → 剥前缀 → 调 proxy → 写回）。</p>
+      <p><b>③ 组包+发送</b>：<code>internal/service/httpagent/proxy.go:48</code> → <code>httpagentservice.go:32</code>（<code>Publish(TOPIC_HTTP_RQST+"/"+mac)</code> + <code>GetMemBlcok(SID)</code>）。</p>
+      <p><b>④ 回程</b>：<code>mqtt/subscriber.go:52</code> 搜 <code>TOPIC_HTTP_RESP</code> → <code>httpAgentServ.Process</code> → <code>SetMemBlcok(SID, json)</code>。</p>
+      <p><b>⑤ 超时/缓存在哪</b>：<code>internal/service/cache/memblock/memblock.go</code>；静态资源缓存 <code>internal/service/cache/staticresource/</code>。</p>
+      <p><b>改需求怎么定位</b>：设备新增一种上报 → <code>entity.go</code> 找 topic 常量 → <code>subscriber.go</code> 的 <code>topicMaps</code> 加/改处理 → 对应业务包的 <code>Process</code> 方法里按 <code>Method</code> 分流。</p>
+    </div>
+
+    <div class="callout ex">
+      <b>思考题（读完在回复里回答）</b>
+      <ol>
+        <li>为什么 HTTP-over-MQTT 的请求/响应配对用的是 Redis 的 <code>RPush</code>/<code>BLPop</code>，而不是 Go 的 channel？如果只部署一个 smb_server 实例，用 channel 行不行？</li>
+        <li><code>EnableEnforce(false)</code> 说明 smb_server 自己不做 HTTP 鉴权，那它为什么还要持有这个 <code>*casbin.Enforcer</code>？举两个实际用途（提示：写策略、查角色）。</li>
+        <li>设备在 NAT 后面，如果改成「服务端直接 HTTP 调设备」会卡在哪一步？MQTT 是怎么绕过这个限制的？</li>
+      </ol>
+      <p><b>✅ 验收完成（2026-12-23）</b>——三题已作答，① 基本正确，② 第 2 点答偏（查角色 ≠ 动态调整权限），③ 重写（卡点是 NAT 可达性不是鉴权）。修正后的要点：</p>
+      <ul>
+        <li><b>①</b> 多实例部署下发请求的协程与收到响应的订阅回调可能不在同一进程，Go channel 只能进程内通信 → 用共享存储 Redis 的 <code>RPush</code> + <code>BLPop</code>（按 SID 取、自带超时）。单实例可以用 <code>map[SID]chan</code> + 锁 + <code>select</code> 超时，但多实例必须换 Redis。</li>
+        <li><b>②</b> 写策略：<code>scopelifecycle</code> 调 <code>AddNamedGroupingPolicy("g", ...)</code> 写 <code>casbin_rule</code> + <code>EnableAutoSave</code> + Redis watcher 通知各实例 <code>LoadPolicy()</code>，改权限免重启。查角色：<code>GetFilteredNamedGroupingPolicy("g2", 0, userID)</code> 判是否 <code>platform_admin</code>/<code>platform_support</code>，<code>("g", 0, userID, mspDomainID)</code> 取 scope 下直接角色（<code>isPlatformStaff</code> / <code>siteservice.go:1631</code>）。</li>
+        <li><b>③</b> 卡点是 NAT 下云端发起的入站连接进不去（不是鉴权）；MQTT 让设备<b>主动出站</b>连 Broker 并订阅自己的 topic，云端经 Broker 顺着这条长连接反向送达，设备本地执行 HTTP 后把响应带原 SID 原路 publish 回来。</li>
+      </ul>
+    </div>
+
+    <h2 id="l4">第四课 · 毕业精读：Site 更新全链路 <span class="chip done">已完成 · 2026-12-23 验收</span></h2>
+    <p class="sub">目标：沿一条 <code>PATCH /api/v1/sites/{site_id}</code> 请求走完全程，把阶段 1~6 的语法全部对号入座。读完标准：合上代码能画出分层流转图，任意挑一层讲清「它做什么、为什么在这层、参数从哪来到哪去」。</p>
+
+    <h3>1. 全景：这一条请求会经过哪些文件</h3>
+    <pre><code>PATCH /api/v1/sites/site_xxx   Body: {"name":"新名字","tags":["a"],"bind_ac":{...}}
+   │
+   ▼  gin engine（全局中间件 → 分组中间件 → 路由 handler）
+SiteController.RegisterRoutes   sitecontroller.go:738   （路由挂载处）
+   ▼
+SiteController.UpdateSite       sitecontroller.go:47
+   │  BindJSON → req；req.SiteID = g.Param("site_id")
+   ▼  sc.siteService.UpdateSite(g.Request.Context(), req)
+SiteService.UpdateSite          siteservice.go:486
+   ├─ 1. validateUpdateSiteFields              (:407) 校验指针字段
+   ├─ 2. siteRepo.FindByWhere("site_id = ?")   (:492) 读旧站点（泛型仓储，第二课）
+   ├─ 3. 合并 req 中非 nil 字段 + fields 白名单
+   ├─ 4. req.BindAC 分支：prepareBindAC → 校验 SN/在线 → 解绑他站
+   ├─ 5. siteRepo.UpdateById(ctx, site, fields)         → UPDATE sites SET ... WHERE site_id = ?
+   └─ 6. 异步副作用（go func + context.Background()）
+            ├─ updateACBaseInfo          → acbaseinfo + 两张快照宽表归属
+            ├─ publishConfigForAC / publishUnboundACConfig → MQTT 运维配置
+            ├─ sendACBindMQTTMessage     → MQTT topic "AC/&lt;MAC&gt;"（OpenID）
+            └─ clearStaleACVersion / refreshACVersionAfterBind → 版本推送表清残留/重算
+   ▼
+UpdateSiteResponse{SiteID, UpdatedAt} → pkg.RetJSON(g, nil, resp)</code></pre>
+    <table class="tbl">
+      <tr><th>层</th><th>文件 : 行</th><th>这一层只做什么</th><th>这一层不做什么</th></tr>
+      <tr><td>路由 / 装配</td><td><code>api/restserver.go:32-62</code>、<code>controller/sitecontroller.go:738-754</code>、<code>service/di.go:233-279</code></td><td>建分组、把 handler 挂到 URL、fx 拼依赖</td><td>不写业务、不碰数据库</td></tr>
+      <tr><td>Controller</td><td><code>controller/sitecontroller.go:47-93</code></td><td>取 header/路径、绑定 JSON、记日志、把 service 结果转 JSON</td><td>不校验业务规则、不查库</td></tr>
+      <tr><td>Service</td><td><code>service/siteservice.go:486-633</code></td><td>校验、合并字段、状态机（AC 绑定）、调仓储、异步副作用</td><td>不解析 HTTP、不拼 SQL 字符串（只用 <code>Where("site_id = ?", ...)</code> 模板）</td></tr>
+      <tr><td>Repo</td><td><code>repoiface.Store[entity.Site]</code>（实现 <code>gobase/modules/pgsql</code>）</td><td>泛型 CRUD / ExecBySql / 事务</td><td>不认识 Site 业务字段含义</td></tr>
+      <tr><td>Entity</td><td><code>model/entity/site.go:11-47</code></td><td>json + gorm 双 tag 定义表结构</td><td>不含逻辑</td></tr>
+    </table>
+
+    <h3>2. 路由层：路由不是写在 restserver.go 里的</h3>
+    <pre><code>// api/restserver.go:32-62（节选）
+func (r *RestServer) Start() {
+    apiV1 := r.engine.Group(pkg.HTTPAPIV1GROUP)            // "/api/v1"
+    //apiV1.Use(r.webSecurity.SecurityWithLocalAuth)       // 被注释（第三课讲过）
+    r.groups[pkg.HTTPAPIV1GROUP] = apiV1
+    ...
+    // 注册 api_gateway 的 Controller 路由（精确路由优先）
+    for _, c := range r.controllers {
+        c.RegisterRoutes(r.groups, r.engine)              // ← 每个 controller 自己挂路由
+    }
+}</code></pre>
+    <pre><code>// controller/sitecontroller.go:738-754（节选）
+func (sc *SiteController) RegisterRoutes(groups map[string]*gin.RouterGroup, engine *gin.Engine) {
+    apiV1Group := groups[pkg.HTTPAPIV1GROUP]
+    siteGroup := apiV1Group.Group("/sites")
+    {
+        siteGroup.GET("", sc.ListPersonalSites)            // 查询用户个人站点
+        siteGroup.GET("/tags", sc.ListPersonalSiteTags)    // 6.19 静态路由在 /:site_id 之前
+        siteGroup.POST("", sc.CreateSite)                  // 6.2
+        siteGroup.GET("/:site_id", sc.GetSite)             // 6.10
+        siteGroup.PATCH("/:site_id", sc.UpdateSite)        // 6.3 ← 本课主角
+        siteGroup.POST("/:site_id/archive", sc.ArchiveSite) // 6.4
+        ...
+    }
+}</code></pre>
+    <p>三个要点：</p>
+    <ul>
+      <li><b>URL = 分组前缀拼接</b>：<code>/api/v1</code>（restserver 建）＋ <code>/sites</code>（RegisterRoutes 建）＋ <code>/:site_id</code> → <code>PATCH /api/v1/sites/{site_id}</code>。</li>
+      <li><b>为什么绕一圈用 <code>groups</code> map</b>：<code>restserver.go</code> 不用 import 每个 controller 的具体方法，只依赖 <code>controller.Controller</code> 接口；controller 列表由 fx 注入（第一课的 fx.Invoke/MultiBind 思路）。加一个新 controller = 写 <code>RegisterRoutes</code> + 在 di 注册，不动中央路由表。</li>
+      <li><b>注意中间件挂载差异</b>：<code>platformSiteAccessMW</code> 只挂在 <code>/api/v1/site/:scope/mgmt</code> 和 <code>/apiac</code> 上；<code>/api/v1/sites</code> 这组没挂——不能假设它执行了。</li>
+    </ul>
+
+    <h3>3. Controller 层：请求进门的第一站（sitecontroller.go:47-93）</h3>
+    <pre><code>func (sc *SiteController) UpdateSite(g *gin.Context) {
+    requestID := g.GetHeader("X-Request-Id")
+    requestTime := g.GetHeader("X-Request-Time")
+    userID := g.GetHeader("X-User-Id")     // 网关验完 token 后塞进来的用户
+    siteID := g.Param("site_id")           // 路径参数 /sites/:site_id
+
+    req := &amp;service.UpdateSiteRequest{}
+    if err := g.BindJSON(req); err != nil {
+        sc.logger.Errorf(g, "UpdateSite: requestID=%s, bind json failed, error=%v", requestID, err)
+        pkg.RetJSON(g, errcode.ParamBindError, nil)
+        return
+    }
+
+    reqJson, _ := json.Marshal(req)        // 入参留痕
+    sc.logger.Infof(g, "UpdateSite: requestID=%s, requestTime=%s, userID=%v, site_id=%s req JSON:%s",
+        requestID, requestTime, userID, siteID, reqJson)
+
+    if userID == "" {
+        sc.logger.Errorf(g, "UpdateSite: requestID=%s, user_id not found in header", requestID)
+        pkg.RetJSON(g, errcode.UnAuthorized, nil)
+        return
+    }
+    if siteID == "" {
+        sc.logger.Errorf(g, "UpdateSite: requestID=%s, site_id is empty", requestID)
+        pkg.RetJSON(g, errcode.ParamBindError, nil)
+        return
+    }
+
+    req.SiteID = siteID                                   // 路径参数覆盖 body，以 URL 为准
+    resp, err := sc.siteService.UpdateSite(g.Request.Context(), req)   // ← 把 ctx 往下传
+    if err != nil {
+        sc.logger.Errorf(g, "UpdateSite: requestID=%s, service error: %v", requestID, err)
+        pkg.RetJSON(g, err, nil)                          // err 本身就是 errcode
+        return
+    }
+
+    respJson, _ := json.Marshal(resp)
+    sc.logger.Infof(g, "UpdateSite: requestID=%s, service success resp JSON:%s", requestID, respJson)
+    pkg.RetJSON(g, nil, resp)
+}</code></pre>
+    <table class="tbl">
+      <tr><th>写法</th><th>作用</th><th>对应学过的课</th></tr>
+      <tr><td><code>g.GetHeader("X-User-Id")</code></td><td>用户身份来自网关透传的 header（这里不做 JWT 解析）</td><td>阶段 6 gin / 第三课 Gateway 分工</td></tr>
+      <tr><td><code>g.Param("site_id")</code></td><td>取路由参数 <code>:site_id</code></td><td>阶段 6 gin 第二课</td></tr>
+      <tr><td><code>g.BindJSON(req)</code></td><td>把 body 绑到 <code>UpdateSiteRequest</code>；失败返回 err 由代码自己处理（不自动写响应）</td><td>阶段 6 踩坑记录</td></tr>
+      <tr><td><code>json.Marshal(req)</code> + <code>logger.Infof</code></td><td>请求/响应双向日志，靠同一个 <code>requestID</code> 串起来</td><td>阶段 3 接口 / 阶段 6</td></tr>
+      <tr><td><code>pkg.RetJSON(g, err, body)</code></td><td>统一响应壳：<code>c.JSON(HTTPStatus(err), GenHttpRet(err, body))</code>；<code>err</code> 是 <code>errcode.ErrCode</code> 时按映射表定 HTTP 状态 + 业务码（<code>pkg/httpmsg.go:62-132</code>）</td><td>阶段 3 错误处理</td></tr>
+      <tr><td><code>g.Request.Context()</code></td><td>把请求上下文传给 service → repo；请求断开可取消</td><td>阶段 7 第二课 ctx</td></tr>
+    </table>
+    <p>Controller 的红线：<b>不校验业务规则、不查库、不出 SQL</b>——只做 HTTP ↔ Go 结构体的翻译和日志。</p>
+
+    <h3>4. 入参结构：为什么全是指针（PATCH 语义）</h3>
+    <pre><code>// siteservice.go:58-68
+type UpdateSiteRequest struct {
+    SiteID   string       `json:"siteId"`                 // 由 controller 从路径填进来
+    Name     *string      `json:"name,omitempty"`
+    Country  *string      `json:"country,omitempty"`
+    Address  *SiteAddress `json:"address,omitempty"`
+    Remark   *string      `json:"remark,omitempty"`
+    Tags     *[]string    `json:"tags,omitempty"`
+    GroupIDs *[]string    `json:"group_ids,omitempty"`    // ⚠️ 声明了但 UpdateSite 全文没消费它
+    BindAC   *BindAC      `json:"bind_ac,omitempty"`      // 绑/换/解绑 AC；省略=不改
+}
+
+type BindAC struct {
+    Enabled *bool  `json:"enabled" binding:"required"`    // gin 层 required；service 层还会再查 nil
+    ACSN    string `json:"ac_sn"`
+    ACMAC   string `json:"ac_mac"`
+}</code></pre>
+    <p>PATCH（局部更新）的精髓在「<b>三态</b>」：</p>
+    <table class="tbl">
+      <tr><th>客户端 JSON</th><th>Go 里的值</th><th>含义</th></tr>
+      <tr><td>不出现 <code>name</code> 字段</td><td><code>req.Name == nil</code></td><td>「没提这个字段」→ 不动库里的 name</td></tr>
+      <tr><td><code>"remark": ""</code></td><td>指针指向空串</td><td>「显式清空」→ 会把 remark 更新成 <code>""</code></td></tr>
+      <tr><td><code>"name": "新名"</code></td><td>指针指向 <code>"新名"</code></td><td>「改成这个值」</td></tr>
+    </table>
+    <div class="callout pit">
+      <b>⚠️ 读代码别只看 struct 有什么字段</b>
+      <p><code>GroupIDs</code> 声明了、json tag 也有，但 <code>UpdateSite</code> 里从来没读过它——json 传了也会被静默忽略。改需求时加一个可更新字段，要同时改三处：<code>validateUpdateSiteFields</code> 校验、<code>UpdateSite</code> 里合并赋值、<code>fields</code> 白名单；漏一处就会出现「传了但没生效」或「没校验直接进库」。</p>
+    </div>
+
+    <h3>5. Service 第 1 步：校验（siteservice.go:406-435）</h3>
+    <pre><code>func validateUpdateSiteFields(req *UpdateSiteRequest) error {
+    if req == nil {
+        return errcode.ParamBindError
+    }
+    if req.Name != nil {
+        if err := validateRuneLenRange(*req.Name, 1, maxSiteNameLen); err != nil {
+            return err
+        }
+    }
+    if req.Country != nil {
+        if err := validateRuneLenMax(*req.Country, maxSiteCountryLen); err != nil {
+            return err
+        }
+    }
+    if err := validateSiteAddressFields(req.Address); err != nil {
+        return err
+    }
+    if req.Remark != nil {
+        if err := validateRuneLenMax(*req.Remark, maxSiteRemarkLen); err != nil {
+            return err
+        }
+    }
+    if req.Tags != nil {
+        if err := validateSiteTags(*req.Tags); err != nil {
+            return err
+        }
+    }
+    return nil
+}</code></pre>
+    <p>细节：每个字段先判 <code>!= nil</code> 再校验（<b>没传就不校验</b>）；长度按<b>rune</b> 算（<code>utf8.RuneCountInString</code>，中文一个字算 1 个——阶段 1 的 <code>[]rune</code> 知识）；校验失败直接返回 <code>errcode.ParamBindError</code>。</p>
+
+    <h3>6. Service 第 2 步：查旧站点（:491-501）</h3>
+    <pre><code>sites, err := s.siteRepo.FindByWhere(ctx, "site_id = ?", req.SiteID)
+if err != nil {
+    s.logger.Errorf(ctx, "UpdateSite: repo find error: %v", err)
+    return nil, errcode.DataNotFound         // 查库出错也归类成「数据不存在」
+}
+if len(sites) == 0 {
+    s.logger.Error(ctx, "UpdateSite: site not found")
+    return nil, errcode.DataNotFound
+}
+site := sites[0]</code></pre>
+    <p>用的是第二课手写过的 <code>FindByWhere(ctx, where, args...)</code>：返回 <code>[]*entity.Site</code>，<code>where</code> 是 <code>?</code> 占位符模板（防 SQL 注入，gorm 绑定参数）；<code>siteRepo</code> 的类型是 <code>repoiface.Store[entity.Site]</code>（接口，不是具体实现）。</p>
+    <p><b>可吐槽点</b>：DB 真的挂了也返回 <code>DataNotFound</code>（404 风格），排障时日志里才有真相——真实项目里这种「错因合并」要留意。</p>
+
+    <h3>7. Service 第 3 步：局部合并 + 白名单 fields（:503-543）</h3>
+    <pre><code>updated := false
+fields := []string{}
+oldBoundMAC := boundACMAC(site)       // 当前绑的 AC MAC（大写，未绑="")
+
+if req.Name != nil {
+    site.Name = *req.Name
+    fields = append(fields, "name")
+    updated = true
+}
+if req.Country != nil {
+    site.Country = *req.Country
+    fields = append(fields, "country")
+    updated = true
+}
+if req.Address != nil {
+    site.Address.Province = req.Address.Province
+    site.Address.City = req.Address.City
+    site.Address.AddressDetail = req.Address.AddressDetail
+    fields = append(fields, "province", "city", "address_detail")   // 嵌入 struct 是 3 列
+    updated = true
+}
+if req.Remark != nil {
+    site.Remark = *req.Remark
+    fields = append(fields, "remark")
+    updated = true
+}
+if req.Tags != nil {
+    site.Tags = normalizeSiteTags(*req.Tags)     // 去空、去重、限制数量 → pq.StringArray
+    fields = append(fields, "tags")
+    updated = true
+}</code></pre>
+    <p>三步套路：<b>判指针 → 改内存里的 site → 把列名塞进 fields</b>。最后 <code>if !updated { return nil, errcode.ParamBindError }</code>——一个可改字段都没传就报错，不发空 UPDATE。</p>
+    <p>这正好对应第二课学的 <code>UpdateById(ctx, obj, fields)</code>：gorm 生成 <code>UPDATE sites SET name = ?, tags = ?, updated_at = ? WHERE site_id = ?</code>——白名单里的列才进 SET，其他列就算内存对象有值也绝不落库。</p>
+
+    <h3>8. Service 第 4 步：AC 绑定分支（:546-583，最复杂的一段）</h3>
+    <pre><code>if req.BindAC != nil {
+    if req.BindAC.Enabled == nil {
+        return nil, errcode.ParamBindError
+    }
+    if *req.BindAC.Enabled {
+        if strings.TrimSpace(req.BindAC.ACSN) == "" || strings.TrimSpace(req.BindAC.ACMAC) == "" {
+            return nil, errcode.ParamBindError
+        }
+        // HSMB-227：prepareBindAC 会把这 AC 从原站点解绑并清空 acbaseinfo 归属，
+        // 清残留所需的旧 scope 必须在解绑前先读到
+        bindACOld = s.findACRow(ctx, req.BindAC.ACMAC, "UpdateSite-bind")
+        // 非绑定 → 绑定时须 AC 在线，且 MAC/SN 与 acbaseinfo 一致；失败则不修改
+        requireOnline := oldBoundMAC == ""
+        normMAC, err := s.prepareBindAC(ctx, req.BindAC.ACMAC, req.BindAC.ACSN, site.SiteID, requireOnline)
+        if err != nil {
+            return nil, err
+        }
+        sn := strings.TrimSpace(req.BindAC.ACSN)
+        if oldBoundMAC != "" &amp;&amp; !strings.EqualFold(oldBoundMAC, normMAC) {
+            unbindNotifyMAC = oldBoundMAC          // 换绑：旧 MAC 待通知
+        }
+        site.ACBindingStatus = "bound"
+        site.ACSerialNo = &amp;sn
+        site.ACMAC = &amp;normMAC
+        fields = append(fields, "ac_mac", "ac_serial_no", "ac_binding_status")
+        updated = true
+        bindNotifyMAC = normMAC
+    } else if oldBoundMAC != "" {
+        unbindNotifyMAC = oldBoundMAC
+        site.ACMAC = nil
+        site.ACSerialNo = nil
+        site.ACBindingStatus = "unbound"
+        fields = append(fields, "ac_mac", "ac_serial_no", "ac_binding_status")
+        updated = true
+    }
+}</code></pre>
+    <p>状态机（<code>oldBoundMAC</code> × <code>bind_ac</code>）：</p>
+    <table class="tbl">
+      <tr><th>场景</th><th>走的逻辑</th><th>记下的待通知 MAC</th></tr>
+      <tr><td>未绑 → 绑定（enabled=true）</td><td><code>requireOnline=true</code>；校验存在/SN/在线；解绑别站</td><td><code>bindNotifyMAC</code>=新 MAC</td></tr>
+      <tr><td>已绑 → 换绑（enabled=true，MAC 不同）</td><td><code>requireOnline=false</code>；少一次在线要求</td><td><code>unbindNotifyMAC</code>=旧，<code>bindNotifyMAC</code>=新</td></tr>
+      <tr><td>已绑 → 解绑（enabled=false）</td><td>清空三个字段</td><td><code>unbindNotifyMAC</code>=旧</td></tr>
+      <tr><td>省略 bind_ac</td><td>整段不进，绑定不变</td><td>无</td></tr>
+      <tr><td>未绑 + enabled=false</td><td>不进任何分支（else if 条件不满足）</td><td>无</td></tr>
+    </table>
+    <pre><code>// prepareBindAC 核心（:2378-2408）
+mac := strings.ToUpper(strings.TrimSpace(acMAC))
+...
+acs, err := s.acBaseInfoRepo.FindByWhere(ctx, "macaddress = ?", mac)
+if len(acs) == 0 { return "", errcode.UnknownACDevice }
+if !strings.EqualFold(strings.TrimSpace(acs[0].SerialNum), sn) {
+    return "", errcode.InvalidACDevice
+}
+if requireOnline &amp;&amp; !acs[0].Isalive {
+    return "", errcode.ACDeviceOffline
+}
+if err := s.unbindSitesByACMAC(ctx, mac, excludeSiteID); err != nil {
+    return "", err
+}
+return mac, nil</code></pre>
+    <div class="callout pit">
+      <b>⚠️ 这段不是事务，顺序很重要</b>
+      <p><code>prepareBindAC</code> 里 <code>unbindSitesByACMAC</code>（:2411-2448）会把<b>其它站点</b>上绑定的同一 AC 清掉并写库，而这时本站的 <code>UpdateById</code> 还没执行。如果后面失败，会出现「别站已解绑、本站没绑上」的中间态。代码里的顺序是刻意安排（先校验 → 再动别站 → 最后写本站），理解它比背「应该用事务」更重要：改这里前先看 <code>siteservice_repo_test.go</code> / <code>siteservice_bindversion_test.go</code> 钉住了哪些行为。</p>
+    </div>
+
+    <h3>9. Service 第 5 步：落库（:585-601）</h3>
+    <pre><code>if !updated {
+    s.logger.Error(ctx, "UpdateSite: no fields to update")
+    return nil, errcode.ParamBindError
+}
+
+now := time.Now().UnixMilli()
+site.UpdatedAt = now
+fields = append(fields, "updated_at")
+
+if err := s.siteRepo.UpdateById(ctx, site, fields); err != nil {
+    s.logger.Errorf(ctx, "UpdateSite: repo update error: %v", err)
+    return nil, errcode.ServerError
+}
+
+s.logger.Infof(ctx, "UpdateSite: updated site id=%s", site.SiteID)</code></pre>
+    <p>为什么手动设 <code>UpdatedAt</code> 再把它加进白名单？因为 <code>UpdateById</code> 是通用仓储，<code>Select(fields)</code> 只认白名单，显式写最稳（entity 上的 <code>autoUpdateTime:milli</code> 是兜底）。返回响应只给 <code>SiteID + UpdatedAt</code>，不给整行——前端拿到 <code>updated_at</code> 就能做乐观锁/刷新。</p>
+
+    <h3>10. Service 第 6 步：异步副作用（:603-627）——落库成功之后才做</h3>
+    <pre><code>if unbindNotifyMAC != "" {
+    unbindAC := s.findACRow(ctx, unbindNotifyMAC, "UpdateSite-unbind")
+    s.updateACBaseInfo(ctx, unbindNotifyMAC, "", "", "")      // 清 AC 的归属三列
+    if bindNotifyMAC == "" {
+        s.clearSiteScopeMismatch(ctx, site.SiteID, "")        // 纯解绑：清本站所有 AP 归属
+    }
+    go s.sendACBindMQTTMessage(context.Background(), unbindNotifyMAC, "")
+    go s.publishUnboundACConfig(context.Background(), unbindNotifyMAC)
+    go s.clearStaleACVersion(unbindAC)
+}
+if bindNotifyMAC != "" {
+    go func() {
+        s.updateACBaseInfo(context.Background(), bindNotifyMAC, site.SiteID, site.OrgID, site.MSPDomainID)
+        s.publishConfigForAC(context.Background(), bindNotifyMAC, site)
+        s.sendACBindMQTTMessage(context.Background(), bindNotifyMAC, site.SiteID)
+        s.refreshACVersionAfterBind(bindACOld, site)
+    }()
+}
+
+return &amp;UpdateSiteResponse{SiteID: site.SiteID, UpdatedAt: now}, nil</code></pre>
+    <table class="tbl">
+      <tr><th>函数</th><th>位置</th><th>做什么</th></tr>
+      <tr><td><code>updateACBaseInfo</code></td><td>:2451</td><td>改 <code>acbaseinfo</code> 的 Site/Organization/MspDomain，并同步 <code>ac_info_wide_snapshot</code>、名下 AP 的 <code>ap_info_wide_snapshot</code> 归属列（用 <code>ExecBySql</code> 原生 UPDATE/INSERT 兜底）</td></tr>
+      <tr><td><code>clearSiteScopeMismatch</code></td><td>:2541</td><td>把挂在本站但挂靠不是本 AC 的 AP 宽表行归属清空（换绑/解绑后 AP 在线统计归位）</td></tr>
+      <tr><td><code>sendACBindMQTTMessage</code></td><td>:732</td><td>publish <code>AC/&lt;MAC&gt;</code>，method=<code>MethodACBindInfo</code>，内容 OpenID（绑定时给新值、解绑时给空）</td></tr>
+      <tr><td><code>publishConfigForAC</code> / <code>publishUnboundACConfig</code></td><td>:2316 / :750</td><td>重推运维上报配置（解绑回落 default 档；离线 AC 跳过，等下次注册补推）</td></tr>
+      <tr><td><code>clearStaleACVersion</code> / <code>refreshACVersionAfterBind</code></td><td>:790 / :808</td><td>HSMB-227：解绑清设备本地推送版本残留；换绑按新 scope 重算版本清单</td></tr>
+    </table>
+    <p>两个关键设计：</p>
+    <ul>
+      <li><b>为什么用 <code>context.Background()</code> 而不是 <code>ctx</code></b>：handler 返回后 <code>g.Request.Context()</code> 会被取消，goroutine 里的 DB/MQTT 调用若用 <code>ctx</code> 会被一起取消。后台任务要独立上下文（自己加超时更好）。</li>
+      <li><b>为什么放库之后、用 goroutine</b>：主请求只等落库（响应快），推送慢/失败不影响 HTTP 成功；代价是<b>失败只记日志、不回滚</b>，且 goroutine 里没 recover——panic 会打挂进程（对比第三课 subscriber 的分发有 recover 保护）。测试里只能用轮询等结果：<code>siteservice_bindversion_test.go:63</code> 的 <code>waitUpgrades</code>。</li>
+    </ul>
+
+    <h3>11. 底层两件事：entity 双 tag + fx 注入 18 个依赖</h3>
+    <pre><code>// model/entity/site.go:11-35（节选）
+type Site struct {
+    SiteID  string `json:"site_id" gorm:"column:site_id;type:varchar(64);primaryKey;not null"`
+    OrgID   string `json:"org_id" gorm:"column:org_id;type:varchar(64);not null;index"`
+    Name    string `json:"name" gorm:"column:name;type:varchar(128);not null;index"`
+    ...
+    ACMAC   *string `json:"ac_mac" gorm:"column:ac_mac;type:varchar(64)"`     // 可空列 → 指针
+    Address SiteAddress `json:"address" gorm:"embedded"`                      // 嵌入 3 列
+    Tags    pq.StringArray `json:"tags" gorm:"column:tags;type:text[];default:'{}'"` // PG text[]
+    UpdatedAt int64 `json:"updated_at" gorm:"not null;autoUpdateTime:milli"`
+}
+
+func (Site) TableName() string { return "sites" }</code></pre>
+    <table class="tbl">
+      <tr><th>tag</th><th>给谁看</th><th>例子</th></tr>
+      <tr><td><code>json:"site_id"</code></td><td>encoding/json：HTTP 出入参、日志</td><td>前端看到的 snake_case 字段名</td></tr>
+      <tr><td><code>gorm:"column:...;type:...;index;primaryKey;not null"</code></td><td>gorm：建表/查询/更新</td><td><code>type:varchar(64)</code> 决定 PG 列类型；<code>embedded</code> 展开子结构体</td></tr>
+      <tr><td><code>pq.StringArray</code></td><td>PostgreSQL <code>text[]</code> 数组列</td><td>阶段 6 sqlite 用不上，回到 PG 才见</td></tr>
+    </table>
+    <pre><code>// service/di.go:233-254（节选）—— 第一课 fx.In 的实战规模
+type SiteServiceParams struct {
+    fx.In
+    Logger                 log.Logger
+    Cfg                    *config.Config
+    SiteRepo               *pgsql.PostgreSqlDB[entity.Site]
+    ACBaseInfoRepo         *pgsql.PostgreSqlDB[entity.ACBaseInfo]
+    ...
+    CasbinEnforcer         *casbin.Enforcer
+    ScopeLifecycle         *scopelifecycle.Lifecycle
+    MqttClient             dep.MqttPublisher
+    VersionPushRepo        register.VersionPushReader
+    // 共 18 个依赖
+}
+func NewSiteService(params SiteServiceParams) *SiteService { ... }</code></pre>
+    <p>注意 <code>SiteServiceParams</code> 里写的是具体类型 <code>*pgsql.PostgreSqlDB[entity.Site]</code>，而 <code>SiteService</code> 字段是接口 <code>repoiface.Store[entity.Site]</code>——实现自动满足接口，测试就能换 <code>*repoiface.Fake[entity.Site]</code>（第二课「接口+实现+Fake 三层」）。18 个依赖也说明 <code>SiteService</code> 是个大而全的服务（2601 行）——能改需求，但也值得知道「大 service」的代价。</p>
+
+    <h3>12. JS 对照 + 反向验证</h3>
+    <div class="callout js">
+      <b>JS 对照 · 这条链路在 Express 里的样子</b>
+      <pre><code>// Express 版（同一个分层）
+router.patch('/api/v1/sites/:site_id', updateSite);          // ≈ SiteController.RegisterRoutes
+
+async function updateSite(req, res) {                         // ≈ SiteController.UpdateSite
+  const userId = req.headers['x-user-id'];
+  const siteId = req.params.site_id;
+  if (!userId) return res.status(401).json({ code: 'UnAuthorized' });
+  try {
+    const resp = await siteService.updateSite(req.body, siteId, req.ctx);  // ≈ service.UpdateSite
+    res.json({ status: 'success', result: resp });           // ≈ pkg.RetJSON
+  } catch (e) {
+    res.status(e.http).json({ code: e.code, msg: e.message });
+  }
+}</code></pre>
+      <p><b>相同点</b>：router → controller → service → DAO 分层一致；PATCH 局部更新 ≈ <code>if ('name' in body)</code> 逐字段判断。</p>
+      <p><b>不同点</b>：JS 用 <code>undefined</code>（没传）/<code>null</code>（显式空）区分；Go 的 JSON 反序列化里 <code>*string</code> 指针天然三态（<code>nil</code> / 指向 <code>""</code> / 指向值），但 JSON <code>null</code> 也会落成 <code>nil</code>——「显式清空」要靠 <code>""</code> 或 <code>[]</code>，不能靠 <code>null</code>。JS 的 Promise 链 ≈ Go 的 <code>if err != nil { return }</code>：Go 没有 try/catch，错误是返回值，必须每步接住。</p>
+      <p><b>易踩坑</b>：<code>siteRepo.UpdateById(ctx, site, fields)</code> 只更新 fields 白名单——不像 <code>Object.assign</code> 那样整对象覆盖；漏加列名就是静默不更新。</p>
+    </div>
+    <div class="callout back">
+      <b>反向验证（毕业设计 · 纯阅读）</b>
+      <p>读完后合上代码做四件事：</p>
+      <ol>
+        <li>在白纸/脑内画出：URL → 路由注册 → Handler → Service 6 步 → Repo → DB → 异步副作用 的流转图，标出每步的输入输出类型。</li>
+        <li>随便挑一个字段（如 <code>remark</code>），列出它从 JSON 到 SQL 经过的 4 个地方（JSON tag → <code>UpdateSiteRequest</code> → <code>site.Remark</code> + fields → gorm 列）。</li>
+        <li>讲清 <code>BindAC</code> 的 5 种场景各走哪条分支、成功后要不要通知。</li>
+        <li>找一处你认为可以改进的设计，说出具体理由（例如 DB 错与不存在都返回 DataNotFound、<code>GroupIDs</code> 未消费、goroutine 无 recover 等）。</li>
+      </ol>
+    </div>
+
+    <h3>13. 尾巴：gobase quickstart 启动框架（modules/quick-start/di.go，57 行）</h3>
+    <pre><code>var globalDI = di.New()                        // 进程级 DI 单例（内部 items []fx.Option）
+func init() { globalDI.Add(log.NewModule()) }  // 默认装日志模块
+func Start() { globalDI.Start() }             // di.common()：NopLogger + ErrorHook + ValidateApp
+func Run()   { globalDI.Run() }               // fx.New(items...).Run()，阻塞
+func Add(option ...fx.Option) { globalDI.Add(option...) }
+func Clear() { globalDI = di.New() }          // 重置（测试用）
+
+var _appName = ""
+func AppName(name string) {                   // 全局 AppName，一份实现喂给两个接口
+    _appName = name
+    globalDI.Add(fx.Provide(fx.Annotate(NewAppName,
+        fx.As(new(log.AppName)), fx.As(new(monitor.AppName)))))
+}
+type appName struct{}
+func (an *appName) GetAppName() string { return _appName }</code></pre>
+    <p>不是新东西，就是第一课「gobase/pkg/di 的 40 行薄壳」的<b>全局单例版</b>：<code>Add</code> 攒 fx.Option、<code>Start/Run</code> 交给 fx。唯一的新招是 <code>fx.Annotate(..., fx.As(new(接口)))</code>：把同一个 <code>NewAppName()</code> 的返回值同时登记成 <code>log.AppName</code> 与 <code>monitor.AppName</code> 两种类型，不用写适配器。使用方：<code>svac/cmd/boot.go:11</code>、<code>gobase/modules/cmds/monit.go:7</code>；smb 自己用的是实例版 <code>pkg/di.DI</code>（<code>cmd/boot.go</code>）——两种都是「攒 option → fx.New」同一套路。</p>
+    <div class="callout js">
+      <b>JS 对照</b>
+      <p><b>相同点</b>：全局单例 ≈ Node 里模块顶层 <code>const app = express()</code> 的全局风格；<code>fx.As</code> 一个实现登记两个接口 ≈ NestJS 的 <code>{ provide: A, useExisting: Impl }</code> + <code>{ provide: B, useExisting: Impl }</code>（同一个实例被两个 token 指向），或 TS 的 <code>class X implements A, B</code>。</p>
+      <p><b>不同点</b>：Go 靠类型断言/接口隐式实现，不需要 <code>implements</code> 声明；<code>fx.As</code> 解决的是「类型和接口名对不上时怎么注册」的问题。</p>
+      <p><b>易踩坑</b>：全局单例在测试间互相污染，所以才有 <code>Clear()</code>（≈ jest 的 <code>resetModules</code>）；业务代码优先用实例版 DI 而不是全局单例。</p>
+    </div>
+
+    <div class="callout ex">
+      <b>毕业设计 · 无代码，纯阅读（验收时回答思考题）</b>
+      <ol>
+        <li>为什么更新接口用 PATCH + 全指针字段，而不是 PUT？如果前端想把 <code>remark</code> 清空成空字符串，JSON 应该怎么写？</li>
+        <li><code>UpdateSite</code> 里的异步副作用为什么用 <code>context.Background()</code> 而不是入参的 <code>ctx</code>？直接用 <code>ctx</code> 会发生什么？</li>
+        <li>如果把 <code>siteRepo.UpdateById(ctx, site, fields)</code> 里的 <code>fields</code> 改成只传 <code>[]string{"updated_at"}</code>（漏了 name/tags），库里的数据会怎样？为什么？</li>
+        <li><code>prepareBindAC</code> 里 <code>unbindSitesByACMAC</code> 先清了别站的绑定，假如接着本站 <code>UpdateById</code> 失败，会留下什么中间态？</li>
+      </ol>
+      <p><b>✅ 验收完成（2026-12-23）</b>——四题参考答案（完整版归档在 <code>code/16-repo/main.go</code> 注释）：</p>
+      <ul>
+        <li><b>①</b> PUT 是全量替换（漏传=清空），PATCH 是局部更新；Go 用 <code>*string</code> 三态：<code>nil</code>=没传不动、指向 <code>""</code>/空切片=显式清空、指向值=改值。清空 remark 写 <code>"remark": ""</code>；<code>null</code> 会反序列化成 <code>nil</code>，等同没传。</li>
+        <li><b>②</b> <code>g.Request.Context()</code> 在 handler 返回时被 net/http 取消，goroutine 若用它会拿到 <code>context canceled</code>；后台副作用要用独立生命周期 → <code>context.Background()</code>（更好是 <code>WithTimeout</code> 防泄漏）。</li>
+        <li><b>③</b> <code>UpdateById</code> 是 <code>Select(fields).Updates(obj)</code>，白名单外列不进 SET：SQL 只 <code>SET updated_at</code>，库里 name/tags 保持旧值且接口仍返回成功——静默不更新的 bug；新增可更新字段必须改 validate / 合并 / fields 三处。</li>
+        <li><b>④</b> <code>prepareBindAC</code> 已把 AC 从原站解绑（并清 acbaseinfo 归属）落库，本站 <code>UpdateById</code> 失败 → 原站被清、本站没绑上，AC 两边无归属且无回滚（未包事务）；改进：整套包进 DB 事务（第二课 ctx 事务）失败 Rollback，或写补偿任务。</li>
+      </ul>
+      <p><b>验收标准</b>：四题能答 + 分层图能画 + 任意挑一层你能讲清「它做什么、为什么在这层、参数从哪来到哪去」——达到「能改需求」水平。</p>
+      <p><b>结业（2026-12-23）🎓</b>：阶段 7 全部 6 项 checklist 完成，四课全验收（fx 依赖注入 / 泛型仓储 / casbin 与 MQTT / Site 更新毕业精读），阶段 0~7 全部课程结业。</p>
     </div>
 
     <div class="pager"><a href="stage-6.html">← 阶段 6 · Web 后台实战</a><span></span></div>
